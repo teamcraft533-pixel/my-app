@@ -5,181 +5,255 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Rotori</title>
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="roblox-style.css">
 </head>
 <body>
 
 <div id="app">
-  <nav id="rail">
-    <div class="brand"><span class="mark"><span></span></span></div>
-    <button class="nav on" data-tab="home">
-      <svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg>Home
-    </button>
-    <button class="nav" data-tab="discover">
-      <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm4 4-5.5 2.5L8 16l5.5-2.5z"/></svg>Discover
-    </button>
-    <button class="nav" data-tab="create">
-      <svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18" fill="none" stroke="currentColor" stroke-width="2"/></svg>Create
-    </button>
-    <button class="nav" data-tab="avatar">
-      <svg viewBox="0 0 24 24"><path d="M9 2h6v6H9zM7 9h10v7H7zM4 9h2v7H4zm14 0h2v7h-2zM8 17h3.5v5H8zm4.5 0H16v5h-3.5z"/></svg>Avatar
-    </button>
-    <button class="nav" data-tab="chat">
-      <svg viewBox="0 0 24 24"><path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9l-5 4V5a1 1 0 0 1 1-1z"/></svg>Chat
-    </button>
-    <button class="nav" data-tab="more">
-      <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>More
-    </button>
-  </nav>
+  <header class="top">
+    <button class="icon" id="menuOpen"><svg viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg></button>
+    <div class="logo"><span class="mark"><span></span></span>ROTORI</div>
+    <div class="topRight">
+      <button class="icon" id="searchOpen"><svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 0 1 5.6 11.2l5 5-1.4 1.4-5-5A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg></button>
+      <button class="icon" id="bellOpen"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 1 6 6v4l2 3v1H4v-1l2-3V9a6 6 0 0 1 6-6zm-2 16h4a2 2 0 0 1-4 0z"/></svg></button>
+    </div>
+  </header>
 
   <main id="content">
-    <header class="bar">
-      <label class="search">
-        <svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 0 1 5.6 11.2l5 5-1.4 1.4-5-5A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>
-        <input id="search" placeholder="Search" autocomplete="off">
-      </label>
-      <div class="me"><img class="head small" alt=""><span class="uname"></span></div>
-    </header>
-
     <section id="tab-home" class="tab">
-      <div class="hello">
-        <img class="head big" alt="">
-        <div class="hi">Hi, <span class="uname"></span>!</div>
+      <div class="subtabs">
+        <button class="on" data-sub="foryou">For you</button>
+        <button data-sub="charts">Charts</button>
       </div>
-      <section class="worldHero">
-        <div class="heroCopy">
-          <div class="heroEyebrow"><span class="liveDot"></span> YOUR NEXT ADVENTURE STARTS HERE</div>
-          <h1>Play. Create.<br><span>Be anything.</span></h1>
-          <p>Explore new worlds, build your own experiences, and make Rotori yours.</p>
-          <div class="heroActions">
-            <button id="heroExplore" type="button">Explore worlds <span>→</span></button>
-            <button id="heroCreate" type="button">＋ Create a world</button>
-          </div>
+
+      <div id="sub-foryou">
+        <div class="friends">
+          <button class="friend" id="addFriends">
+            <span class="bubble"><svg viewBox="0 0 24 24"><path d="M9 3h5v5H9zM6 10h7v2H8v6H6zm11 3h2v3h3v2h-3v3h-2v-3h-3v-2h3z"/></svg></span>
+            <span>Add friends</span>
+          </button>
+          <button class="friend" data-goto="me">
+            <span class="bubble"><img class="head fill" alt=""></span>
+            <span class="uname"></span>
+          </button>
         </div>
-        <div class="heroArt" aria-hidden="true">
-          <div class="heroOrb orbOne"></div><div class="heroOrb orbTwo"></div>
-          <div class="heroBlock blockBack"></div><div class="heroBlock blockFront"></div>
-          <div class="heroSpark sparkOne">✦</div><div class="heroSpark sparkTwo">✧</div>
-          <div class="heroPill">ROT0RI WORLDS</div>
-        </div>
-      </section>
-      <div class="homeQuickStats"><div><b>3</b><span>worlds to explore</span></div><div><b>∞</b><span>ways to play</span></div><div><b>1</b><span>world is yours to build</span></div></div>
-      <div class="sort" id="contSort">
-        <div class="sortTitle">Continue</div>
-        <div class="row" id="contList"></div>
-      </div>
-      <div class="sort">
+
         <div class="sortTitle">Recommended For You</div>
-        <div class="row" id="recList"></div>
+        <div class="grid2" id="recList"></div>
+
+        <div id="contSort">
+          <button class="sortTitle link" data-goto="charts">Continue <svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7-1.4-1.4 5.6-5.6-5.6-5.6z"/></svg></button>
+          <div class="row" id="contList"></div>
+        </div>
+
+        <div id="mineSort">
+          <div class="sortTitle">Made By You</div>
+          <div class="row" id="mineList"></div>
+        </div>
       </div>
-      <div class="sort">
-        <div class="sortTitle">Popular</div>
-        <div class="row" id="popList"></div>
+
+      <div id="sub-charts" class="hidden">
+        <div class="sortTitle">Top Rated</div>
+        <div class="rank" id="topList"></div>
+        <div class="sortTitle">Most Played By You</div>
+        <div class="rank" id="playedList"></div>
       </div>
     </section>
 
-    <section id="tab-discover" class="tab hidden">
-      <div class="sortTitle" id="discTitle">Discover</div>
-      <div class="grid" id="allList"></div>
+    <section id="tab-moments" class="tab hidden">
+      <div id="feed"></div>
     </section>
 
-    <section id="tab-create" class="tab hidden">
-      <div class="sortTitle">Create a World</div>
-      <p class="createIntro">Start with a template, give your world a name, and publish it to your Rotori home screen on this device.</p>
-      <form id="createForm" class="createPanel">
-        <label>World name<input id="worldName" maxlength="28" placeholder="My Awesome World" required></label>
-        <label>Starting template<select id="worldTemplate"><option value="0">Classic Baseplate</option><option value="1">Sky Islands Obby</option><option value="2">Block Town</option></select></label>
-        <button class="createButton" type="submit">Create World</button>
+    <section id="tab-build" class="tab hidden pad">
+      <div class="bigTitle">Build</div>
+      <p class="muted">Pick a starting map, name your world and it shows up on your Home under Made By You.</p>
+      <div class="label">Start from</div>
+      <div class="templates" id="templates"></div>
+      <form id="createForm">
+        <input id="worldName" maxlength="28" placeholder="Name your world" autocomplete="off">
+        <button type="submit" class="blue">Create</button>
       </form>
-      <div class="sortTitle myWorldHeading">My Worlds</div>
-      <div class="grid" id="myWorlds"></div>
+      <div class="sortTitle">Your Worlds</div>
+      <div class="rank" id="myWorlds"></div>
     </section>
 
-    <section id="tab-avatar" class="tab hidden">
-      <div class="sortTitle">Avatar</div>
-      <div class="avwrap">
-        <div class="avview">
-          <img id="avImg" alt="">
-          <div class="spin">
-            <button id="rotL">‹</button>
-            <button id="rotR">›</button>
-          </div>
-        </div>
-        <div class="avside">
-          <div class="label">Body Colors</div>
-          <div class="parts" id="partBtns"></div>
-          <div class="swatches" id="swatches"></div>
-          <button id="avReset" class="ghost">Reset to default</button>
-        </div>
-      </div>
-    </section>
-
-    <section id="tab-chat" class="tab hidden">
-      <div class="sortTitle">Chat</div>
+    <section id="tab-chat" class="tab hidden pad">
+      <div class="bigTitle">Chat</div>
       <div class="empty">
         <svg viewBox="0 0 24 24"><path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9l-5 4V5a1 1 0 0 1 1-1z"/></svg>
         <div>No chats yet</div>
-        <span>You can chat with everyone inside a game.</span>
+        <span>Rotori doesn't have online play yet, so chat only works inside a game for now.</span>
       </div>
     </section>
 
-    <section id="tab-more" class="tab hidden">
-      <div class="sortTitle">Settings</div>
-      <div class="setting">
-        <div><b>Display Name</b><span>Shown in chat and the leaderboard</span></div>
-        <input id="nameInput" maxlength="20">
-      </div>
-      <div class="setting">
-        <div><b>Camera Sensitivity</b><span>How fast the camera turns</span></div>
-        <input id="sensInput" type="range" min="0.4" max="2" step="0.1">
-      </div>
-      <div class="setting">
-        <div><b>Graphics Quality</b><span>Lower it if the game lags</span></div>
-        <div class="seg" id="gfx">
-          <button data-q="1">Low</button>
-          <button data-q="1.5">Medium</button>
-          <button data-q="2">High</button>
+    <section id="tab-me" class="tab hidden">
+      <div class="meStage" id="meStage">
+        <img id="avImg" alt="">
+        <div class="spin">
+          <button id="rotL"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7 1.4-1.4L10.8 12l5.6-5.6z"/></svg></button>
+          <button id="rotR"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7-1.4-1.4 5.6-5.6-5.6-5.6z"/></svg></button>
         </div>
       </div>
-      <div class="setting">
-        <div><b>Sound</b><span>Game sound effects</span></div>
-        <div class="seg" id="snd">
-          <button data-s="1">On</button>
-          <button data-s="0">Off</button>
+      <div class="pad">
+        <div class="meName uname"></div>
+        <div class="muted">@<span class="handle"></span></div>
+        <div class="meStats">
+          <div><b id="statGames">0</b><span>Games Played</span></div>
+          <div><b id="statVisits">0</b><span>Visits</span></div>
+          <div><b id="statFavs">0</b><span>Favorites</span></div>
         </div>
+
+        <div class="label">Background</div>
+        <div class="swatches" id="bgSwatches"></div>
+
+        <div class="label">Body Colors</div>
+        <div class="chips" id="partBtns"></div>
+        <div class="swatches" id="swatches"></div>
+        <button id="avReset" class="ghost">Reset to default</button>
+
+        <div class="sortTitle">Favorites</div>
+        <div class="row" id="favList"></div>
       </div>
-      <div class="ver">Rotori 1.1</div>
     </section>
   </main>
+
+  <nav id="bottom">
+    <button class="nav on" data-tab="home">
+      <svg viewBox="0 0 24 24"><path d="M12 3 3 10.5V21h6.5v-6h5v6H21V10.5z"/></svg><span>Home</span>
+    </button>
+    <button class="nav" data-tab="moments">
+      <svg viewBox="0 0 24 24" class="line"><rect x="4.5" y="3.5" width="15" height="17" rx="2.5" transform="rotate(-8 12 12)"/><path d="m10.5 9.2 4.6 2.8-4.6 2.8z" class="fillIt"/></svg><span>Moments</span>
+    </button>
+    <button class="nav" data-tab="build">
+      <svg viewBox="0 0 24 24" class="line"><path d="M5 5l14 14M19 5 5 19"/><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="16" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/></svg><span>Build</span>
+    </button>
+    <button class="nav" data-tab="chat">
+      <svg viewBox="0 0 24 24" class="line"><path d="M4 4.5h16v11H10l-4.5 4v-4H4z"/><path d="M8 8.5h8M8 11.5h5"/></svg><span>Chat</span>
+    </button>
+    <button class="nav" data-tab="me">
+      <img class="head navHead" alt=""><span>Me</span>
+    </button>
+  </nav>
 </div>
 
-<div id="page" class="hidden">
-  <button id="pageBack" class="iconBtn">‹</button>
-  <div class="pageBody">
-    <img id="pageImg" alt="">
-    <div class="pageInfo">
-      <div id="pageTitle"></div>
-      <div class="by">By <b>Rotori</b></div>
-      <button id="playBtn"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button>
-      <div class="stats">
-        <button id="likeBtn"><svg viewBox="0 0 24 24"><path d="M2 10h4v11H2zm6 11h9.5a2 2 0 0 0 2-1.6l1.4-7A2 2 0 0 0 19 10h-5.5l.9-4.3A1.8 1.8 0 0 0 11.5 4L8 10z"/></svg><span id="likePct"></span></button>
-        <div class="stat"><b id="pageVisits"></b><span>Your Visits</span></div>
-        <div class="stat"><b>1</b><span>Max Players</span></div>
-        <div class="stat"><b id="pageGenre"></b><span>Genre</span></div>
-      </div>
-      <div class="about">
-        <div class="label">Description</div>
-        <p id="pageDesc"></p>
+<div id="sheetDim" class="hidden"></div>
+<div id="sheet">
+  <div class="sheetTop">
+    <button class="icon" id="sheetClose"><svg viewBox="0 0 24 24"><path d="m6.4 5 5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button>
+  </div>
+  <div class="sheetBody" id="sheetBody">
+    <div class="grab"></div>
+    <div class="gHead">
+      <img id="gIcon" alt="">
+      <div>
+        <div id="gTitle"></div>
+        <div class="muted">Rotori Studios</div>
+        <div class="muted">Maturity: Minimal</div>
       </div>
     </div>
+
+    <div class="carousel">
+      <div class="slides" id="slides"></div>
+      <div class="dots" id="dots"></div>
+    </div>
+
+    <div class="pills">
+      <div class="pill vote">
+        <button id="upBtn"><svg viewBox="0 0 24 24" class="line"><path d="M3 10.5h3.5V20H3zM8 20h8.8a2 2 0 0 0 2-1.6l1.2-6a2 2 0 0 0-2-2.4h-4.6l.8-3.6A1.6 1.6 0 0 0 11.6 4.5L8 10.5z"/></svg><span id="likePct"></span></button>
+        <i></i>
+        <button id="downBtn"><svg viewBox="0 0 24 24" class="line flip"><path d="M3 10.5h3.5V20H3zM8 20h8.8a2 2 0 0 0 2-1.6l1.2-6a2 2 0 0 0-2-2.4h-4.6l.8-3.6A1.6 1.6 0 0 0 11.6 4.5L8 10.5z"/></svg></button>
+      </div>
+      <div class="pill"><svg viewBox="0 0 24 24" class="line"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3.2-6 6.5-6s6 2 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.4c2 .8 3.2 2.6 3.5 5.6"/></svg><span>Solo</span></div>
+      <button class="pill" id="favBtn"><svg viewBox="0 0 24 24" class="line"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></svg><span>Favorite</span></button>
+      <button class="pill" id="shareBtn"><svg viewBox="0 0 24 24" class="line"><path d="M14 5v4C7 9 4 13 3.5 19c2-3 5-4.5 10.5-4.5V19l7-7z"/></svg><span>Share</span></button>
+    </div>
+
+    <div class="secTitle">Events</div>
+    <div class="event">
+      <div class="evImg"><img id="evImg" alt=""><span class="evDate" id="evDate"></span></div>
+      <div class="evText">
+        <b id="evTitle"></b>
+        <span id="evSub"></span>
+      </div>
+    </div>
+
+    <div class="secTitle">Description</div>
+    <p class="desc" id="gDesc"></p>
+    <button class="more" id="moreBtn">more</button>
+
+    <div class="secTitle">Information</div>
+    <div class="info" id="info"></div>
+
+    <div class="secTitle">People Also Join</div>
+    <div class="row" id="alsoList"></div>
+  </div>
+
+  <div class="sheetBar">
+    <button class="round" id="dotsBtn"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg></button>
+    <button id="playBtn"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button>
+  </div>
+  <div id="dotsMenu" class="hidden">
+    <button id="menuShare"><svg viewBox="0 0 24 24" class="line"><path d="M14 5v4C7 9 4 13 3.5 19c2-3 5-4.5 10.5-4.5V19l7-7z"/></svg>Share</button>
+    <button id="menuFav"><svg viewBox="0 0 24 24" class="line"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></svg><span>Favorite</span></button>
+    <button id="menuDelete" class="hidden"><svg viewBox="0 0 24 24" class="line"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/></svg>Delete World</button>
   </div>
 </div>
+
+<div id="search" class="page hidden">
+  <div class="pageTop">
+    <button class="icon" id="searchBack"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7 1.4-1.4L10.8 12l5.6-5.6z"/></svg></button>
+    <input id="searchInput" placeholder="Search" autocomplete="off">
+  </div>
+  <div class="rank pad" id="searchList"></div>
+</div>
+
+<div id="bell" class="page hidden">
+  <div class="pageTop">
+    <button class="icon" id="bellBack"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7 1.4-1.4L10.8 12l5.6-5.6z"/></svg></button>
+    <b>Notifications</b>
+  </div>
+  <div class="empty">
+    <svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 1 6 6v4l2 3v1H4v-1l2-3V9a6 6 0 0 1 6-6zm-2 16h4a2 2 0 0 1-4 0z"/></svg>
+    <div>No notifications</div>
+  </div>
+</div>
+
+<div id="drawerDim" class="hidden"></div>
+<div id="drawer">
+  <div class="drawerHead"><img class="head small" alt=""><div><b class="uname"></b><span class="muted">@<span class="handle"></span></span></div></div>
+  <div class="label">Settings</div>
+  <div class="setting">
+    <b>Display Name</b>
+    <input id="nameInput" maxlength="20">
+  </div>
+  <div class="setting">
+    <b>Camera Sensitivity</b>
+    <input id="sensInput" type="range" min="0.4" max="2" step="0.1">
+  </div>
+  <div class="setting">
+    <b>Graphics Quality</b>
+    <div class="seg" id="gfx">
+      <button data-q="1">Low</button>
+      <button data-q="1.5">Medium</button>
+      <button data-q="2">High</button>
+    </div>
+  </div>
+  <div class="setting">
+    <b>Sound</b>
+    <div class="seg" id="snd">
+      <button data-s="1">On</button>
+      <button data-s="0">Off</button>
+    </div>
+  </div>
+  <div class="ver">Rotori 1.2</div>
+</div>
+
+<div id="toast" class="hidden"></div>
 
 <div id="loading" class="hidden">
   <img id="loadImg" alt="">
   <div class="loadText">
     <div id="loadTitle"></div>
-    <div class="by">By Rotori</div>
+    <div class="muted">By Rotori Studios</div>
   </div>
   <div class="loader"><span class="mark"><span></span></span></div>
 </div>

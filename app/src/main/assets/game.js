@@ -358,22 +358,18 @@ function makeTown() {
 }
 
 const maps = [makeBaseplate(), makeIslands(), makeTown()]
-const savedWorlds = load('customWorlds', [])
-savedWorlds.forEach(w => {
-  const template = Math.max(0, Math.min(2, Number(w.template) || 0))
-  const base = JSON.parse(JSON.stringify(maps[template]))
-  base.name = String(w.name || 'My World').slice(0, 28)
-  base.desc = 'A world created with Rotori Creator.'
-  base.about = 'Your own Rotori world, created from a starter template.'
-  base.genre = 'My Creation'
-  base.likes = 0
-  base.customWorld = true
-  maps.push(base)
+const ids = ['baseplate', 'islands', 'town']
+const genres = [['Social', 'Hangout'], ['Obby & Platformer', 'Classic Obby'], ['Roleplay & Avatar Sim', 'Town and City']]
+maps.forEach((m, i) => {
+  m.id = ids[i]
+  m.tpl = i
+  m.genre = genres[i][0]
+  m.sub = genres[i][1]
 })
 
 const stage = {
-  name: 'Stage', sky: '#1c1d21', fog: [200, 400], spawn: [0, 0, 0],
-  parts: [part(0, -0.5, 0, 8, 1, 8, '#2b2d31')]
+  name: 'Stage', sky: '#000000', clear: 0, fog: [200, 400], spawn: [0, 0, 0],
+  parts: []
 }
 
 let scene = null
@@ -422,7 +418,8 @@ function drawGuy(x, y, z, face, swing, air) {
 function render(eye, target, w, h, shadow) {
   gl.viewport(0, 0, w, h)
   const sky = scene.sky
-  gl.clearColor(sky[0], sky[1], sky[2], 1)
+  const a = scene.map.clear === 0 ? 0 : 1
+  gl.clearColor(sky[0] * a, sky[1] * a, sky[2] * a, a)
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
   gl.enable(gl.DEPTH_TEST)
   gl.uniformMatrix4fv(loc.proj, false, persp(1.15, w / h, 0.3, 1000))
@@ -637,10 +634,33 @@ function save(key, v) {
 }
 
 look = Object.assign({}, defaultLook, load('look', {}))
-const settings = Object.assign({ name: 'Player', sens: 1, gfx: 1.5, sound: 1 }, load('settings', {}))
-let recent = load('recent', [])
-let visits = load('visits', {})
-let liked = load('liked', {})
+const settings = Object.assign({ name: 'Player', sens: 1, gfx: 1.5, sound: 1, bg: 0 }, load('settings', {}))
+let recent = load('recentIds', [])
+let visits = load('visitsById', {})
+let favs = load('favs', {})
+let votes = load('votes', {})
+let hearts = load('hearts', {})
+
+function orient(land) {
+  try { if (window.Android) window.Android.setLandscape(land) } catch (e) {}
+}
+
+let toastTimer = 0
+function toast(t) {
+  const el = $('toast')
+  el.textContent = t
+  el.classList.remove('hidden')
+  clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => el.classList.add('hidden'), 2200)
+}
+
+function shareText(t) {
+  try {
+    if (window.Android) return window.Android.share(t)
+    if (navigator.share) return navigator.share({ text: t })
+  } catch (e) {}
+  toast('Sharing works in the app')
+}
 
 let audio = null
 function fallSound() {
@@ -666,212 +686,316 @@ function fit() {
   view.height = Math.floor(innerHeight * k)
 }
 
-const thumbs = []
+const shotDefs = [
+  {
+    icon: { eye: [7, 5.5, 9], target: [0, 3.6, 1], guy: [0, 1, 0] },
+    shots: [
+      { eye: [22, 14, 26], target: [6, 2, -2], guy: [0, 1, 0] },
+      { eye: [24, 12, 8], target: [38, 6, -12], guy: [37, 6, -12] },
+      { eye: [-12, 18, 30], target: [-30, 12, 48], guy: [-30, 16.5, 48, true] }
+    ],
+    tall: { eye: [28, 13, 6], target: [43, 8, -12], guy: [43, 10, -12, true] }
+  },
+  {
+    icon: { eye: [6, 4.5, 8], target: [0, 3, 0], guy: [0, 0, 0] },
+    shots: [
+      { eye: [-26, 22, -28], target: [12, 4, 20], guy: [0, 0, 0] },
+      { eye: [12, 22, 42], target: [26, 10, 66], guy: [26, 11, 66] },
+      { eye: [30, 36, 112], target: [10, 22, 140], guy: [12, 22, 138] }
+    ],
+    tall: { eye: [6, 8, -14], target: [21, 5, 8], guy: [20.6, 5, 7.7, true] }
+  },
+  {
+    icon: { eye: [25, 5.5, 27], target: [20, 3.5, 20], guy: [20, 0.3, 20] },
+    shots: [
+      { eye: [48, 26, 62], target: [10, 8, 10], guy: [20, 0.3, 20] },
+      { eye: [-8, 3, 20], target: [40, 8, 20], guy: [12, 0.3, 20] },
+      { eye: [70, 70, 70], target: [0, 0, 0], guy: [20, 0.3, 20] }
+    ],
+    tall: { eye: [21, 2.4, 32], target: [20, 14, 0], guy: [20, 0.3, 24] }
+  }
+]
 
-function makeThumbs() {
+function snap(def, w, h) {
+  const g = def.guy
+  plr.x = g[0]; plr.y = g[1]; plr.z = g[2]
+  plr.face = Math.atan2(def.eye[0] - g[0], def.eye[2] - g[2])
+  view.width = w
+  view.height = h
+  drawGuy(g[0], g[1], g[2], plr.face, g[3] ? 0 : 0.5, !!g[3])
+  render(def.eye, def.target, w, h, shadowFor())
+  return view.toDataURL('image/jpeg', 0.82)
+}
+
+const pics = []
+
+function makePics() {
   maps.forEach((m, i) => {
+    const d = shotDefs[i]
     loadScene(m)
-    spawn()
-    const s = m.spawn
-    plr.face = Math.atan2(m.thumb.eye[0] - s[0], m.thumb.eye[2] - s[2])
-    view.width = 640
-    view.height = 360
-    drawGuy(plr.x, plr.y, plr.z, plr.face, 0, false)
-    render(m.thumb.eye, m.thumb.target, 640, 360, shadowFor())
-    thumbs[i] = view.toDataURL('image/jpeg', 0.85)
+    pics[i] = {
+      icon: snap(d.icon, 256, 256),
+      shots: d.shots.map(s => snap(s, 640, 360)),
+      tall: snap(d.tall, 405, 720)
+    }
   })
 }
 
-let avSpin = 0.5
-let headShot = ''
+let worlds = load('customWorlds', []).map((w, i) => ({
+  id: w.id || 'w' + i + '_' + String(w.name || '').replace(/\W/g, ''),
+  name: String(w.name || 'My World').slice(0, 28),
+  template: Math.max(0, Math.min(2, Number(w.template) || 0)),
+  created: w.created || '12/11/2026'
+}))
 
-function drawAvatar() {
-  loadScene(stage)
-  plr.x = 0; plr.y = 0; plr.z = 0
-  view.width = 480
-  view.height = 520
-  drawGuy(0, 0, 0, avSpin, 0, false)
-  render([0, 3.4, 8.2], [0, 2.6, 0], 480, 520, null)
-  $('avImg').src = view.toDataURL('image/jpeg', 0.9)
-
-  view.width = 128
-  view.height = 128
-  drawGuy(0, 0, 0, 0.35, 0, false)
-  render([0, 4.75, 3], [0, 4.55, 0], 128, 128, null)
-  headShot = view.toDataURL('image/jpeg', 0.9)
-  document.querySelectorAll('img.head').forEach(img => { img.src = headShot })
+function allGames() {
+  const list = maps.slice()
+  for (const w of worlds) {
+    const base = maps[w.template]
+    list.push(Object.assign({}, base, {
+      id: w.id,
+      name: w.name,
+      desc: 'A world made in Rotori Build.',
+      about: `${w.name} was made in Rotori Build, starting from the ${base.name} map.`,
+      genre: 'My Creation',
+      sub: base.name,
+      likes: 0,
+      custom: true,
+      created: w.created
+    }))
+  }
+  return list
 }
 
-function showName() {
-  document.querySelectorAll('.uname').forEach(el => { el.textContent = settings.name })
+let games = []
+function refreshGames() { games = allGames() }
+function game_(id) { return games.find(g => g.id === id) }
+function picsOf(g) { return pics[g.tpl] }
+
+function rating(g) {
+  const v = votes[g.id] || 0
+  if (g.custom) return v === 1 ? '100%' : v === -1 ? '0%' : '--'
+  return Math.max(0, Math.min(100, g.likes + v)) + '%'
 }
 
-const likeIcon = '<svg viewBox="0 0 24 24"><path d="M2 10h4v11H2zm6 11h9.5a2 2 0 0 0 2-1.6l1.4-7A2 2 0 0 0 19 10h-5.5l.9-4.3A1.8 1.8 0 0 0 11.5 4L8 10z"/></svg>'
-
-function likePct(i) {
-  return maps[i].likes + (liked[i] ? 1 : 0)
+function rateNum(g) {
+  const r = parseInt(rating(g))
+  return isNaN(r) ? -1 : r
 }
 
-function card(i, wide) {
-  const m = maps[i]
+const upIcon = '<svg viewBox="0 0 24 24"><path d="M2 10h4v11H2zm6 11h9.5a2 2 0 0 0 2-1.6l1.4-7A2 2 0 0 0 19 10h-5.5l.9-4.3A1.8 1.8 0 0 0 11.5 4L8 10z"/></svg>'
+
+function wideCard(g) {
   const el = document.createElement('div')
-  el.className = wide ? 'card wide' : 'card'
-  el.innerHTML = `<img src="${thumbs[i]}" alt=""><div class="name"></div><div class="meta">${likeIcon}<span>${likePct(i)}%</span></div>`
-  el.querySelector('.name').textContent = m.name
-  el.addEventListener('click', () => openPage(i))
+  el.className = 'card'
+  el.innerHTML = `<img src="${picsOf(g).shots[0]}" alt=""><div class="name"></div><div class="meta">${upIcon}<span>${rating(g)} Rating</span></div>`
+  el.querySelector('.name').textContent = g.name
+  el.addEventListener('click', () => openSheet(g.id))
   return el
 }
 
+function sqCard(g) {
+  const el = document.createElement('div')
+  el.className = 'card sq'
+  el.innerHTML = `<img src="${picsOf(g).icon}" alt=""><div class="name"></div><div class="meta">${upIcon}<span>${rating(g)}</span></div>`
+  el.querySelector('.name').textContent = g.name
+  el.addEventListener('click', () => openSheet(g.id))
+  return el
+}
+
+function rankRow(g, n, sub) {
+  const el = document.createElement('button')
+  el.className = 'rankRow'
+  el.innerHTML = `${n ? `<span class="num">${n}</span>` : ''}<img src="${picsOf(g).icon}" alt=""><div class="txt"><b></b><div class="meta">${sub}</div></div>`
+  el.querySelector('b').textContent = g.name
+  el.addEventListener('click', () => openSheet(g.id))
+  return el
+}
+
+function fill(id, items) {
+  const el = $(id)
+  el.innerHTML = ''
+  items.forEach(x => el.appendChild(x))
+  return items.length
+}
+
 function fillHome() {
-  const cont = $('contList')
-  cont.innerHTML = ''
-  recent.forEach(i => cont.appendChild(card(i, true)))
-  $('contSort').classList.toggle('hidden', recent.length === 0)
+  fill('recList', games.filter(g => !g.custom).map(wideCard))
+  const cont = recent.map(game_).filter(Boolean)
+  $('contSort').classList.toggle('hidden', !fill('contList', cont.map(sqCard)))
+  $('mineSort').classList.toggle('hidden', !fill('mineList', games.filter(g => g.custom).map(sqCard)))
 
-  const rec = $('recList')
-  rec.innerHTML = ''
-  maps.forEach((m, i) => rec.appendChild(card(i)))
-
-  const pop = $('popList')
-  pop.innerHTML = ''
-  maps.map((m, i) => i).sort((a, b) => likePct(b) - likePct(a)).forEach(i => pop.appendChild(card(i)))
+  const top = games.filter(g => rateNum(g) >= 0).sort((a, b) => rateNum(b) - rateNum(a))
+  fill('topList', top.map((g, i) => rankRow(g, i + 1, `${upIcon}<span>${rating(g)} Rating</span>`)))
+  const played = games.filter(g => visits[g.id]).sort((a, b) => visits[b.id] - visits[a.id])
+  if (!fill('playedList', played.map((g, i) => rankRow(g, i + 1, `<span>${visits[g.id]} visit${visits[g.id] === 1 ? '' : 's'}</span>`)))) {
+    $('playedList').innerHTML = '<div class="emptyLine">Games you play show up here.</div>'
+  }
 }
 
-function fillDiscover(q) {
-  const list = $('allList')
-  list.innerHTML = ''
-  const text = (q || '').trim().toLowerCase()
-  $('discTitle').textContent = text ? `Results for "${q.trim()}"` : 'Discover'
-  maps.forEach((m, i) => {
-    if (text && !m.name.toLowerCase().includes(text) && !m.genre.toLowerCase().includes(text)) return
-    list.appendChild(card(i))
-  })
-  if (!list.children.length) list.innerHTML = '<div class="empty" style="grid-column:1/-1"><div>No results</div><span>Try another word.</span></div>'
+function showSub(name) {
+  document.querySelectorAll('.subtabs button').forEach(b => b.classList.toggle('on', b.dataset.sub === name))
+  $('sub-foryou').classList.toggle('hidden', name !== 'foryou')
+  $('sub-charts').classList.toggle('hidden', name !== 'charts')
 }
 
+document.querySelectorAll('.subtabs button').forEach(b => b.addEventListener('click', () => showSub(b.dataset.sub)))
 
-function fillMyWorlds() {
-  const list = $('myWorlds')
-  list.innerHTML = ''
-  maps.forEach((m, i) => {
-    if (!m.customWorld) return
-    list.appendChild(card(i))
+const moments = [
+  { id: 'baseplate', cap: 'Almost at the top of the rainbow stairs' },
+  { id: 'islands', cap: 'One more jump to the next island' },
+  { id: 'town', cap: 'Block Town looks huge from down here' }
+]
+
+const heart = '<svg viewBox="0 0 24 24" class="line"><path d="M12 20s-7.5-4.6-8.8-9.4C2.4 7.4 4.4 4.5 7.4 4.5c2 0 3.5 1.2 4.6 2.8 1.1-1.6 2.6-2.8 4.6-2.8 3 0 5 2.9 4.2 6.1C19.5 15.4 12 20 12 20z"/></svg>'
+const shareIcon = '<svg viewBox="0 0 24 24" class="line"><path d="M14 5v4C7 9 4 13 3.5 19c2-3 5-4.5 10.5-4.5V19l7-7z"/></svg>'
+
+function fillMoments() {
+  const feed = $('feed')
+  feed.innerHTML = ''
+  moments.forEach((mo, i) => {
+    const g = game_(mo.id)
+    const el = document.createElement('div')
+    el.className = 'moment'
+    el.innerHTML = `
+      <img src="${picsOf(g).tall}" alt="">
+      <div class="shade"></div>
+      <div class="mSide">
+        <button class="${hearts[i] ? 'on' : ''}" data-act="heart">${heart}<span>Like</span></button>
+        <button data-act="share">${shareIcon}<span>Share</span></button>
+      </div>
+      <div class="mInfo">
+        <div class="mUser"><span class="mark"><span></span></span>Rotori</div>
+        <div class="mCap"></div>
+        <div class="mGame">
+          <img src="${picsOf(g).icon}" alt="">
+          <div class="txt"><b></b><div class="meta">${upIcon}<span>${rating(g)}</span></div></div>
+          <button class="join">Join</button>
+        </div>
+      </div>`
+    el.querySelector('.mCap').textContent = mo.cap
+    el.querySelector('.mGame b').textContent = g.name
+    el.querySelector('.join').addEventListener('click', () => join(g.id))
+    el.querySelector('.mGame img').addEventListener('click', () => openSheet(g.id))
+    el.querySelector('[data-act=heart]').addEventListener('click', e => {
+      hearts[i] = !hearts[i]
+      save('hearts', hearts)
+      e.currentTarget.classList.toggle('on', !!hearts[i])
+    })
+    el.querySelector('[data-act=share]').addEventListener('click', () => shareText(`Come play ${g.name} on Rotori!`))
+    feed.appendChild(el)
   })
-  if (!list.children.length) list.innerHTML = '<div class="empty" style="grid-column:1/-1"><div>No worlds yet</div><span>Create your first world above.</span></div>'
+}
+
+let tpl = 0
+
+function fillBuild() {
+  fill('templates', maps.map((m, i) => {
+    const b = document.createElement('button')
+    b.className = 'tpl' + (i === tpl ? ' on' : '')
+    b.innerHTML = `<img src="${pics[i].icon}" alt=""><span></span>`
+    b.querySelector('span').textContent = m.name
+    b.addEventListener('click', () => { tpl = i; fillBuild() })
+    return b
+  }))
+  const mine = games.filter(g => g.custom)
+  if (!fill('myWorlds', mine.map(g => rankRow(g, 0, `<span>From ${g.sub}</span>`)))) {
+    $('myWorlds').innerHTML = '<div class="emptyLine">Worlds you create show up here.</div>'
+  }
+}
+
+function today() {
+  const d = new Date()
+  return `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}`
 }
 
 $('createForm').addEventListener('submit', e => {
   e.preventDefault()
   const name = $('worldName').value.trim().slice(0, 28)
-  if (!name) return
-  const template = Math.max(0, Math.min(2, Number($('worldTemplate').value) || 0))
-  const base = JSON.parse(JSON.stringify(maps[template]))
-  base.name = name
-  base.desc = 'A world created with Rotori Creator.'
-  base.about = 'Your own Rotori world, created from a starter template.'
-  base.genre = 'My Creation'
-  base.likes = 0
-  base.customWorld = true
-  maps.push(base)
-  const worlds = load('customWorlds', [])
-  worlds.push({ name, template })
+  if (!name) {
+    toast('Give your world a name first')
+    return
+  }
+  const w = { id: 'w' + Date.now(), name, template: tpl, created: today() }
+  worlds.push(w)
   save('customWorlds', worlds)
   $('worldName').value = ''
-  makeThumbs()
-  fillMyWorlds()
-  fillHome()
-  fillDiscover($('search').value)
+  $('worldName').blur()
+  refreshGames()
+  fillBuild()
+  toast(`${name} created`)
+  openSheet(w.id)
 })
 
-function openTab(name) {
-  document.querySelectorAll('.nav').forEach(b => b.classList.toggle('on', b.dataset.tab === name))
-  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('hidden', t.id !== 'tab-' + name))
-  $('content').scrollTop = 0
-  if (name === 'home') fillHome()
-  if (name === 'discover') fillDiscover($('search').value)
-  if (name === 'create') fillMyWorlds()
-}
-
-document.querySelectorAll('.nav').forEach(b => b.addEventListener('click', () => {
-  if (b.dataset.tab !== 'discover') $('search').value = ''
-  openTab(b.dataset.tab)
-}))
-
-$('search').addEventListener('input', () => openTab('discover'))
-
-let pageGame = 0
-
-function openPage(i) {
-  pageGame = i
-  const m = maps[i]
-  $('pageImg').src = thumbs[i]
-  $('pageTitle').textContent = m.name
-  $('pageDesc').textContent = m.about
-  $('pageGenre').textContent = m.genre
-  $('pageVisits').textContent = visits[i] || 0
-  $('likePct').textContent = likePct(i) + '%'
-  $('likeBtn').classList.toggle('on', !!liked[i])
-  $('page').scrollTop = 0
-  $('page').classList.remove('hidden')
-}
-
-function closePage() {
-  $('page').classList.add('hidden')
-  fillHome()
-}
-
-$('pageBack').addEventListener('click', closePage)
-
-$('likeBtn').addEventListener('click', () => {
-  liked[pageGame] = !liked[pageGame]
-  save('liked', liked)
-  openPage(pageGame)
-})
-
-$('playBtn').addEventListener('click', () => join(pageGame))
-
-$('heroExplore').addEventListener('click', () => {
-  $('search').value = ''
-  openTab('discover')
-})
-$('heroCreate').addEventListener('click', () => {
-  $('search').value = ''
-  openTab('create')
-})
-
-const parts = [['head', 'Head'], ['torso', 'Torso'], ['larm', 'Left Arm'], ['rarm', 'Right Arm'], ['lleg', 'Left Leg'], ['rleg', 'Right Leg']]
+const bodyParts = [['head', 'Head'], ['torso', 'Torso'], ['larm', 'Left Arm'], ['rarm', 'Right Arm'], ['lleg', 'Left Leg'], ['rleg', 'Right Leg']]
 const palette = [
   '#f5cd30', '#fdea8d', '#cc8e69', '#a05f35', '#7c5c46', '#563c2b',
   '#ffffff', '#a3a2a5', '#635f62', '#1b2a35', '#c4281c', '#ff66cc',
   '#da8541', '#e29b40', '#4b974b', '#a4bd47', '#287f47', '#00ffff',
   '#0d69ac', '#6e99ca', '#2154b9', '#6b327c', '#b480ff', '#111111'
 ]
+const backgrounds = [
+  'linear-gradient(#3d6ef2, #1a2c6b)',
+  'linear-gradient(#2a2c33, #16171b)',
+  'linear-gradient(#ff9a5a, #a8355a)',
+  'linear-gradient(#61d39c, #1d6655)',
+  'linear-gradient(#b980ff, #47287f)',
+  'linear-gradient(#ffd86b, #c2782a)',
+  'linear-gradient(#9fdcff, #3f86c9)'
+]
 let pickPart = 'torso'
+let avSpin = 0.5
 
-function fillAvatar() {
-  const pb = $('partBtns')
-  pb.innerHTML = ''
-  for (const [key, label] of parts) {
+function drawAvatar() {
+  loadScene(stage)
+  view.width = 540
+  view.height = 680
+  drawGuy(0, 0, 0, avSpin, 0, false)
+  render([0, 3.2, 8.6], [0, 2.7, 0], 540, 680, null)
+  $('avImg').src = view.toDataURL('image/png')
+
+  view.width = 160
+  view.height = 160
+  drawGuy(0, 0, 0, 0.35, 0, false)
+  render([0, 4.75, 3], [0, 4.55, 0], 160, 160, null)
+  const head = view.toDataURL('image/png')
+  document.querySelectorAll('img.head').forEach(img => { img.src = head })
+}
+
+function fillMe() {
+  $('meStage').style.background = backgrounds[settings.bg] || backgrounds[0]
+  fill('bgSwatches', backgrounds.map((bg, i) => {
+    const b = document.createElement('button')
+    b.style.background = bg
+    b.className = i === settings.bg ? 'on' : ''
+    b.addEventListener('click', () => { settings.bg = i; saveSettings(); fillMe() })
+    return b
+  }))
+  fill('partBtns', bodyParts.map(([key, label]) => {
     const b = document.createElement('button')
     b.textContent = label
     b.className = key === pickPart ? 'on' : ''
-    b.addEventListener('click', () => { pickPart = key; fillAvatar() })
-    pb.appendChild(b)
-  }
-  const sw = $('swatches')
-  sw.innerHTML = ''
-  for (const c of palette) {
+    b.addEventListener('click', () => { pickPart = key; fillMe() })
+    return b
+  }))
+  fill('swatches', palette.map(c => {
     const b = document.createElement('button')
     b.style.background = c
     b.className = look[pickPart] === c ? 'on' : ''
     b.addEventListener('click', () => {
       look[pickPart] = c
       save('look', look)
-      fillAvatar()
+      fillMe()
       drawAvatar()
     })
-    sw.appendChild(b)
-  }
+    return b
+  }))
+  const played = Object.keys(visits).filter(k => visits[k] && game_(k))
+  $('statGames').textContent = played.length
+  $('statVisits').textContent = played.reduce((n, k) => n + visits[k], 0)
+  const favGames = games.filter(g => favs[g.id])
+  $('statFavs').textContent = favGames.length
+  if (!fill('favList', favGames.map(sqCard))) $('favList').innerHTML = '<div class="emptyLine">Tap Favorite on a game to save it here.</div>'
 }
 
 $('rotL').addEventListener('click', () => { avSpin -= 0.6; drawAvatar() })
@@ -879,9 +1003,212 @@ $('rotR').addEventListener('click', () => { avSpin += 0.6; drawAvatar() })
 $('avReset').addEventListener('click', () => {
   look = Object.assign({}, defaultLook)
   save('look', look)
-  fillAvatar()
+  fillMe()
   drawAvatar()
 })
+
+function showName() {
+  document.querySelectorAll('.uname').forEach(el => { el.textContent = settings.name })
+  const handle = settings.name.toLowerCase().replace(/[^a-z0-9_]/g, '') || 'player'
+  document.querySelectorAll('.handle').forEach(el => { el.textContent = handle })
+}
+
+let tab = 'home'
+
+function openTab(name) {
+  tab = name
+  document.querySelectorAll('.nav').forEach(b => b.classList.toggle('on', b.dataset.tab === name))
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('hidden', t.id !== 'tab-' + name))
+  $('content').classList.toggle('full', name === 'moments')
+  $('content').scrollTop = 0
+  if (name === 'home') fillHome()
+  if (name === 'moments') fillMoments()
+  if (name === 'build') fillBuild()
+  if (name === 'me') fillMe()
+}
+
+document.querySelectorAll('.nav').forEach(b => b.addEventListener('click', () => openTab(b.dataset.tab)))
+
+document.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => {
+  if (b.dataset.goto === 'charts') showSub('charts')
+  else openTab(b.dataset.goto)
+}))
+
+$('addFriends').addEventListener('click', () => toast("Friends need online play, which Rotori doesn't have yet"))
+
+let cur = null
+let slide = 0
+
+const howTo = 'How to Play:\nMove with the joystick on the left side of the screen.\nDrag on the right side to turn the camera.\nTap the jump button to jump, or hold it to keep jumping.\nFall off the map and you respawn at the start.'
+
+function openSheet(id) {
+  const g = game_(id)
+  if (!g) return
+  cur = g
+  const p = picsOf(g)
+  $('gIcon').src = p.icon
+  $('gTitle').textContent = g.name
+  fill('slides', p.shots.map(src => {
+    const img = document.createElement('img')
+    img.src = src
+    return img
+  }))
+  $('slides').scrollLeft = 0
+  slide = 0
+  fill('dots', p.shots.map((s, i) => {
+    const d = document.createElement('span')
+    if (i === 0) d.className = 'on'
+    return d
+  }))
+  updateVotes()
+  updateFav()
+  $('evImg').src = p.shots[1]
+  $('evDate').textContent = 'Sat, Dec 12'
+  $('evTitle').textContent = 'ROTORI 1.2'
+  $('evSub').textContent = 'New home, Moments, Build and Me tabs'
+  $('gDesc').textContent = `${g.about}\n\n${howTo}`
+  $('gDesc').classList.remove('full')
+  $('moreBtn').textContent = 'more'
+  const rows = [
+    ['Visits', visits[g.id] || 0],
+    ['Content Maturity', 'Minimal'],
+    ['Developer', g.custom ? settings.name : 'Rotori Studios'],
+    ['Server Size', 1],
+    ['Genre', g.genre],
+    ['Subgenre', g.sub],
+    ['Created', g.custom ? g.created : '12/11/2026'],
+    ['Updated', g.custom ? g.created : '12/12/2026'],
+    ['Voice Chat', 'Not Supported'],
+    ['Camera', 'Not Supported']
+  ]
+  fill('info', rows.map(([k, v]) => {
+    const r = document.createElement('div')
+    r.className = 'infoRow'
+    r.innerHTML = '<span></span><b></b>'
+    r.querySelector('span').textContent = k
+    r.querySelector('b').textContent = v
+    return r
+  }))
+  fill('alsoList', games.filter(x => x.id !== g.id).map(sqCard))
+  $('menuDelete').classList.toggle('hidden', !g.custom)
+  $('dotsMenu').classList.add('hidden')
+  $('sheetBody').scrollTop = 0
+  $('sheetDim').classList.remove('hidden')
+  $('sheet').classList.add('open')
+}
+
+function closeSheet() {
+  $('sheet').classList.remove('open')
+  $('sheetDim').classList.add('hidden')
+  $('dotsMenu').classList.add('hidden')
+  openTab(tab)
+}
+
+function sheetOpen() {
+  return $('sheet').classList.contains('open')
+}
+
+$('sheetClose').addEventListener('click', closeSheet)
+$('sheetDim').addEventListener('click', closeSheet)
+
+$('slides').addEventListener('scroll', () => {
+  const el = $('slides')
+  const i = Math.round(el.scrollLeft / el.clientWidth)
+  if (i === slide) return
+  slide = i
+  document.querySelectorAll('#dots span').forEach((d, k) => d.classList.toggle('on', k === i))
+})
+
+function updateVotes() {
+  const v = votes[cur.id] || 0
+  $('likePct').textContent = rating(cur)
+  $('upBtn').classList.toggle('on', v === 1)
+  $('downBtn').classList.toggle('on', v === -1)
+}
+
+function vote(n) {
+  votes[cur.id] = votes[cur.id] === n ? 0 : n
+  save('votes', votes)
+  updateVotes()
+}
+
+$('upBtn').addEventListener('click', () => vote(1))
+$('downBtn').addEventListener('click', () => vote(-1))
+
+function updateFav() {
+  const on = !!favs[cur.id]
+  $('favBtn').classList.toggle('on', on)
+  $('favBtn').querySelector('span').textContent = on ? 'Favorited' : 'Favorite'
+  $('menuFav').querySelector('span').textContent = on ? 'Unfavorite' : 'Favorite'
+}
+
+function toggleFav() {
+  favs[cur.id] = !favs[cur.id]
+  if (!favs[cur.id]) delete favs[cur.id]
+  save('favs', favs)
+  updateFav()
+}
+
+$('favBtn').addEventListener('click', toggleFav)
+$('menuFav').addEventListener('click', () => { toggleFav(); $('dotsMenu').classList.add('hidden') })
+
+function shareGame() {
+  shareText(`Come play ${cur.name} on Rotori!`)
+  $('dotsMenu').classList.add('hidden')
+}
+
+$('shareBtn').addEventListener('click', shareGame)
+$('menuShare').addEventListener('click', shareGame)
+
+$('menuDelete').addEventListener('click', () => {
+  const name = cur.name
+  worlds = worlds.filter(w => w.id !== cur.id)
+  save('customWorlds', worlds)
+  recent = recent.filter(x => x !== cur.id)
+  save('recentIds', recent)
+  refreshGames()
+  closeSheet()
+  toast(`${name} deleted`)
+})
+
+$('dotsBtn').addEventListener('click', () => $('dotsMenu').classList.toggle('hidden'))
+
+$('moreBtn').addEventListener('click', () => {
+  const full = $('gDesc').classList.toggle('full')
+  $('moreBtn').textContent = full ? 'less' : 'more'
+})
+
+$('playBtn').addEventListener('click', () => join(cur.id))
+
+function fillSearch() {
+  const q = $('searchInput').value.trim().toLowerCase()
+  const found = games.filter(g => !q || g.name.toLowerCase().includes(q) || g.genre.toLowerCase().includes(q))
+  if (!fill('searchList', found.map(g => rankRow(g, 0, `${upIcon}<span>${rating(g)}</span>`)))) {
+    $('searchList').innerHTML = '<div class="emptyLine">No results. Try another word.</div>'
+  }
+}
+
+$('searchOpen').addEventListener('click', () => {
+  $('search').classList.remove('hidden')
+  $('searchInput').value = ''
+  fillSearch()
+  $('searchInput').focus()
+})
+$('searchInput').addEventListener('input', fillSearch)
+$('searchBack').addEventListener('click', () => { $('searchInput').blur(); $('search').classList.add('hidden') })
+$('searchList').addEventListener('click', () => $('search').classList.add('hidden'))
+
+$('bellOpen').addEventListener('click', () => $('bell').classList.remove('hidden'))
+$('bellBack').addEventListener('click', () => $('bell').classList.add('hidden'))
+
+function drawer(on) {
+  $('drawer').classList.toggle('open', on)
+  $('drawerDim').classList.toggle('hidden', !on)
+  if (!on) $('nameInput').blur()
+}
+
+$('menuOpen').addEventListener('click', () => drawer(true))
+$('drawerDim').addEventListener('click', () => drawer(false))
 
 function saveSettings() {
   save('settings', settings)
@@ -919,40 +1246,43 @@ document.querySelectorAll('#snd button').forEach(b => b.addEventListener('click'
 }))
 
 const app = $('app')
-const game = $('game')
-let current = 0
+const gameEl = $('game')
+let playing = null
+let paused = false
 
-function join(i) {
-  current = i
-  visits[i] = (visits[i] || 0) + 1
-  save('visits', visits)
-  recent = [i].concat(recent.filter(x => x !== i)).slice(0, 10)
-  save('recent', recent)
+function join(id) {
+  const g = game_(id)
+  if (!g) return
+  playing = g
+  visits[id] = (visits[id] || 0) + 1
+  save('visitsById', visits)
+  recent = [id].concat(recent.filter(x => x !== id)).slice(0, 10)
+  save('recentIds', recent)
 
-  $('loadImg').src = thumbs[i]
-  $('loadTitle').textContent = maps[i].name
+  orient(true)
+  $('loadImg').src = picsOf(g).icon
+  $('loadTitle').textContent = g.name
   $('loading').classList.remove('hidden')
 
   setTimeout(() => {
-    loadScene(maps[i])
+    loadScene(g)
     spawn()
     $('chatLog').innerHTML = ''
-    sysMsg(`Welcome to ${maps[i].name}!`)
+    sysMsg(`Welcome to ${g.name}!`)
     sysMsg(`${settings.name} joined the game.`)
-    $('page').classList.add('hidden')
     app.classList.add('hidden')
-    game.classList.remove('hidden')
+    $('sheet').classList.add('hidden')
+    $('sheetDim').classList.add('hidden')
+    gameEl.classList.remove('hidden')
     $('pause').classList.add('hidden')
     fit()
     running = true
     paused = false
     last = performance.now()
     requestAnimationFrame(loop)
-    setTimeout(() => $('loading').classList.add('hidden'), 250)
+    setTimeout(() => $('loading').classList.add('hidden'), 300)
   }, 1400)
 }
-
-let paused = false
 
 function leave() {
   running = false
@@ -962,9 +1292,12 @@ function leave() {
   jumpHeld = false
   $('stick').style.display = 'none'
   $('chatInput').blur()
-  game.classList.add('hidden')
+  orient(false)
+  gameEl.classList.add('hidden')
   app.classList.remove('hidden')
-  openPage(current)
+  $('sheet').classList.remove('hidden')
+  openTab(tab)
+  openSheet(playing.id)
 }
 
 function pause(on) {
@@ -1014,18 +1347,36 @@ $('chatForm').addEventListener('submit', e => {
 
 window.handleBack = function () {
   if (running) {
-    if (paused) pause(false)
-    else pause(true)
+    pause(!paused)
     return true
   }
-  if (!$('page').classList.contains('hidden')) {
-    closePage()
+  if (!$('dotsMenu').classList.contains('hidden')) {
+    $('dotsMenu').classList.add('hidden')
     return true
   }
-  if (!$('tab-home').classList.contains('hidden')) return false
-  $('search').value = ''
-  openTab('home')
-  return true
+  for (const id of ['search', 'bell']) {
+    if (!$(id).classList.contains('hidden')) {
+      $(id).classList.add('hidden')
+      return true
+    }
+  }
+  if ($('drawer').classList.contains('open')) {
+    drawer(false)
+    return true
+  }
+  if (sheetOpen()) {
+    closeSheet()
+    return true
+  }
+  if (tab !== 'home') {
+    openTab('home')
+    return true
+  }
+  if (!$('sub-charts').classList.contains('hidden')) {
+    showSub('foryou')
+    return true
+  }
+  return false
 }
 
 function loop(t) {
@@ -1053,7 +1404,7 @@ function turnCam(dx, dy) {
   cam.pitch = Math.min(1.35, Math.max(-0.15, cam.pitch + dy * 0.007 * settings.sens))
 }
 
-game.addEventListener('touchstart', e => {
+gameEl.addEventListener('touchstart', e => {
   if (paused || e.target.closest('button, input, #pause')) return
   e.preventDefault()
   $('chatInput').blur()
@@ -1070,7 +1421,7 @@ game.addEventListener('touchstart', e => {
   }
 }, { passive: false })
 
-game.addEventListener('touchmove', e => {
+gameEl.addEventListener('touchmove', e => {
   if (paused) return
   e.preventDefault()
   for (const t of e.changedTouches) {
@@ -1097,8 +1448,8 @@ function endTouch(e) {
     if (t.identifier === drag.id) drag.id = null
   }
 }
-game.addEventListener('touchend', endTouch)
-game.addEventListener('touchcancel', endTouch)
+gameEl.addEventListener('touchend', endTouch)
+gameEl.addEventListener('touchcancel', endTouch)
 
 jumpEl.addEventListener('touchstart', e => { e.preventDefault(); jumpHeld = true; jumpEl.classList.add('down') }, { passive: false })
 jumpEl.addEventListener('touchend', e => { e.preventDefault(); jumpHeld = false; jumpEl.classList.remove('down') }, { passive: false })
@@ -1121,9 +1472,10 @@ view.addEventListener('wheel', e => { cam.dist = Math.min(40, Math.max(6, cam.di
 
 addEventListener('resize', () => { if (running) fit() })
 
-makeThumbs()
+orient(false)
+makePics()
+refreshGames()
 drawAvatar()
-fillAvatar()
 showName()
 markSeg('gfx', 'q', settings.gfx)
 markSeg('snd', 's', settings.sound)
