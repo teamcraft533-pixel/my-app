@@ -1,0 +1,96 @@
+
+/* —— Rotori 1.4 UI pack —— */
+.cats {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 0 18px 16px;
+  scrollbar-width: none;
+}
+.cats::-webkit-scrollbar { display: none; }
+.cats button {
+  flex: none;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 17px;
+  background: #2a2c33;
+  font-size: 13px;
+  font-weight: 600;
+  color: #bcbec8;
+}
+.cats button.on { background: #fff; color: #111216; }
+
+.chatTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px 0 18px;
+}
+.chatTop .bigTitle { margin: 0; }
+
+.commRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 18px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #1c1d22;
+  text-align: left;
+  width: calc(100% - 36px);
+}
+.commRow b { display: block; font-size: 15px; }
+.commIcon {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: #2a2c33; display: flex; align-items: center; justify-content: center; flex: none;
+}
+.commIcon svg { width: 22px; height: 22px; }
+.chev { width: 20px; height: 20px; margin-left: auto; color: #8c8f99; flex: none; }
+
+.padX { padding: 0 18px; }
+
+.chatRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  width: 100%;
+  text-align: left;
+}
+.chatRow .av {
+  width: 52px; height: 52px; border-radius: 50%;
+  background: #2a2c33; flex: none; object-fit: cover;
+}
+.chatRow .txt { flex: 1; min-width: 0; }
+.chatRow .txt b { display: block; font-size: 15px; }
+.chatRow .txt span {
+  display: block; font-size: 13px; color: #bcbec8;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.chatRow .time { font-size: 12px; color: #8c8f99; flex: none; }
+.chatRow .dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: #335fff; flex: none;
+}
+
+.empty.small { padding-top: 30px; }
+
+.meTabs {
+  display: flex;
+  gap: 4px;
+  margin: 12px 0 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.meTabs::-webkit-scrollbar { display: none; }
+.meTabs button {
+  flex: none;
+  padding: 8px 14px;
+  border-radius: 18px;
+  background: #2a2c33;
+  font-size: 14px;
+  color: #bcbec8;
+}
+.meTabs button.on { background: #fff; color: #111216; font-weight: 600; }
+
+.mePanel { margin-top: 4px; }

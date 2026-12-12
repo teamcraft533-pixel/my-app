@@ -5,9 +5,9 @@ Rotori is a blocky 3D game app for Android, built from this repo by GitHub Actio
 ## What's in 1.4
 - Home: category chips, Standout Games row, Trending on Charts
 - Moments: more clips with reaction counts
-- Chat: demo chat list and Communities row (offline demo)
+- Chat: Communities row + demo chat list (offline)
 - Me: Avatar / Backgrounds / Body / Favorites sub-tabs
-- Version bump to 1.4
+- Still offline-only accounts and worlds
 
 ## What's in 1.3
 - Welcome screen, Sign Up and Log In. Accounts are saved on the phone only, with salted, hashed passwords.
