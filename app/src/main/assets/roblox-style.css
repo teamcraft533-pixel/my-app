@@ -102,3 +102,19 @@ html, body { background:#0e1015; color:#f8fafc; }
  .createPanel { margin-right:14px; padding:14px; }
  .createIntro { margin-right:14px; }
 }
+
+
+/* Mobile landscape layout: keep the world controls clear of system edges. */
+@media (max-width: 900px) and (orientation: landscape) {
+  #rail { height: 58px; padding: 4px 8px; }
+  .nav { min-height: 46px; flex-direction: row; gap: 6px; font-size: 11px; }
+  .nav svg { width: 18px; height: 18px; }
+  #content { padding-bottom: 12px; }
+  .hello { min-height: 70px; padding: 12px 16px; margin: 8px 14px 14px 0; }
+  .hello .head { width: 42px; height: 42px; }
+  .hi { font-size: 21px; }
+  #stick { width: 104px; height: 104px; }
+  #knob { left: 29px; top: 29px; width: 42px; height: 42px; }
+  #jump { width: 66px; height: 66px; right: max(20px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); }
+  #chat { max-width: 34%; }
+}
