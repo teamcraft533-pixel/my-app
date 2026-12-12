@@ -118,3 +118,64 @@ html, body { background:#0e1015; color:#f8fafc; }
   #jump { width: 66px; height: 66px; right: max(20px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); }
   #chat { max-width: 34%; }
 }
+
+
+/* Home screen refresh: bold featured-world landing panel and clearer mobile hierarchy. */
+.worldHero {
+  position:relative; isolation:isolate; overflow:hidden; display:flex; align-items:center;
+  min-height:260px; margin:10px 22px 18px 0; padding:30px 34px; border-radius:20px;
+  border:1px solid #344b70;
+  background:radial-gradient(ellipse at 78% 48%,rgba(59,130,246,.28),transparent 38%),linear-gradient(115deg,#101c32 0%,#172b4b 48%,#242348 100%);
+}
+.heroCopy { position:relative; z-index:2; max-width:510px; }
+.heroEyebrow { display:flex; align-items:center; gap:8px; color:#a9c8ff; font-size:10px; font-weight:900; letter-spacing:1.5px; }
+.liveDot { width:7px; height:7px; border-radius:50%; background:#5ee6a8; box-shadow:0 0 12px #5ee6a8; }
+.worldHero h1 { margin:14px 0 10px; font-size:clamp(34px,5vw,52px); line-height:.98; letter-spacing:-2px; font-weight:950; }
+.worldHero h1 span { color:#83b5ff; }
+.worldHero p { max-width:390px; margin:0; color:#c4d2e8; font-size:14px; line-height:1.55; }
+.heroActions { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+.heroActions button { min-height:42px; padding:0 17px; border-radius:9px; font-size:13px; font-weight:800; }
+#heroExplore { color:#101827; background:#fff; }
+#heroExplore span { margin-left:8px; font-size:17px; }
+#heroCreate { color:#fff; border:1px solid #607ba5; background:rgba(14,24,42,.55); }
+.heroArt { position:absolute; z-index:1; right:2%; top:0; width:42%; height:100%; pointer-events:none; }
+.heroOrb { position:absolute; border-radius:50%; filter:blur(1px); }
+.orbOne { width:180px; height:180px; right:20%; top:30px; background:radial-gradient(circle at 35% 30%,#b8dcff,#3e83e8 48%,#2452a0 75%); box-shadow:0 0 65px rgba(63,131,232,.35); }
+.orbTwo { width:95px; height:95px; right:4%; bottom:10px; background:radial-gradient(circle at 35% 30%,#d7c5ff,#8060d9 70%); opacity:.85; }
+.heroBlock { position:absolute; transform:rotate(-24deg) skewY(8deg); border:1px solid rgba(255,255,255,.35); border-radius:13px; box-shadow:0 18px 38px rgba(0,0,0,.3); }
+.blockBack { width:94px; height:94px; right:42%; bottom:16px; background:linear-gradient(145deg,#f7d66b,#bd792d); }
+.blockFront { width:78px; height:78px; right:14%; top:24px; background:linear-gradient(145deg,#8ee2c0,#198e82); }
+.heroSpark { position:absolute; color:#fff; text-shadow:0 0 18px #8dbaff; }
+.sparkOne { right:10%; top:48%; font-size:35px; }
+.sparkTwo { right:47%; top:14%; font-size:25px; }
+.heroPill { position:absolute; right:5%; bottom:18px; padding:7px 10px; border:1px solid rgba(255,255,255,.3); border-radius:99px; color:#e4eeff; background:rgba(10,18,32,.45); font-size:9px; font-weight:900; letter-spacing:1.4px; }
+.homeQuickStats { display:flex; gap:10px; margin:0 22px 26px 0; }
+.homeQuickStats div { flex:1; display:flex; align-items:center; gap:9px; min-width:0; padding:12px 14px; border:1px solid #2d3748; border-radius:12px; background:linear-gradient(135deg,#1a202b,#171b24); }
+.homeQuickStats b { color:#8bb8ff; font-size:21px; }
+.homeQuickStats span { color:#aeb8c8; font-size:11px; line-height:1.25; }
+@media (max-width:700px) {
+ .worldHero { min-height:250px; margin:8px 14px 14px 0; padding:22px 18px; }
+ .heroCopy { max-width:75%; }
+ .worldHero h1 { font-size:34px; letter-spacing:-1.4px; }
+ .worldHero p { font-size:12px; max-width:260px; }
+ .heroArt { width:55%; right:-8%; opacity:.8; }
+ .orbOne { width:130px; height:130px; right:16%; top:60px; }
+ .orbTwo { width:70px; height:70px; }
+ .blockBack { width:62px; height:62px; right:43%; bottom:20px; }
+ .blockFront { width:55px; height:55px; right:12%; top:26px; }
+ .heroPill { right:5%; bottom:12px; font-size:7px; }
+ .heroActions { gap:7px; margin-top:15px; }
+ .heroActions button { min-height:38px; padding:0 11px; font-size:11px; }
+ .homeQuickStats { gap:7px; margin:0 14px 22px 0; }
+ .homeQuickStats div { padding:9px 8px; gap:5px; flex-direction:column; align-items:flex-start; }
+ .homeQuickStats b { font-size:18px; }
+ .homeQuickStats span { font-size:9px; }
+}
+@media (max-width:900px) and (orientation:landscape) {
+ .worldHero { min-height:170px; padding:16px 22px; }
+ .worldHero h1 { font-size:30px; margin:8px 0 5px; }
+ .worldHero p { max-width:330px; font-size:11px; }
+ .heroActions { margin-top:10px; }
+ .heroArt { width:38%; }
+ .homeQuickStats { margin-bottom:15px; }
+}
