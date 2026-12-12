@@ -830,6 +830,15 @@ $('likeBtn').addEventListener('click', () => {
 
 $('playBtn').addEventListener('click', () => join(pageGame))
 
+$('heroExplore').addEventListener('click', () => {
+  $('search').value = ''
+  openTab('discover')
+})
+$('heroCreate').addEventListener('click', () => {
+  $('search').value = ''
+  openTab('create')
+})
+
 const parts = [['head', 'Head'], ['torso', 'Torso'], ['larm', 'Left Arm'], ['rarm', 'Right Arm'], ['lleg', 'Left Leg'], ['rleg', 'Right Leg']]
 const palette = [
   '#f5cd30', '#fdea8d', '#cc8e69', '#a05f35', '#7c5c46', '#563c2b',
