@@ -620,9 +620,11 @@ let last = 0
 
 const $ = id => document.getElementById(id)
 
+let who = ''
+
 function load(key, def) {
   try {
-    const v = localStorage.getItem('rotori_' + key)
+    const v = localStorage.getItem('rotori_' + (who ? 'u_' + who + '_' : '') + key)
     return v === null ? def : JSON.parse(v)
   } catch (e) {
     return def
@@ -630,16 +632,15 @@ function load(key, def) {
 }
 
 function save(key, v) {
-  try { localStorage.setItem('rotori_' + key, JSON.stringify(v)) } catch (e) {}
+  try { localStorage.setItem('rotori_' + (who ? 'u_' + who + '_' : '') + key, JSON.stringify(v)) } catch (e) {}
 }
 
-look = Object.assign({}, defaultLook, load('look', {}))
-const settings = Object.assign({ name: 'Player', sens: 1, gfx: 1.5, sound: 1, bg: 0 }, load('settings', {}))
-let recent = load('recentIds', [])
-let visits = load('visitsById', {})
-let favs = load('favs', {})
-let votes = load('votes', {})
-let hearts = load('hearts', {})
+let settings = {}
+let recent = []
+let visits = {}
+let favs = {}
+let votes = {}
+let hearts = {}
 
 function orient(land) {
   try { if (window.Android) window.Android.setLandscape(land) } catch (e) {}
@@ -741,12 +742,23 @@ function makePics() {
   })
 }
 
-let worlds = load('customWorlds', []).map((w, i) => ({
-  id: w.id || 'w' + i + '_' + String(w.name || '').replace(/\W/g, ''),
-  name: String(w.name || 'My World').slice(0, 28),
-  template: Math.max(0, Math.min(2, Number(w.template) || 0)),
-  created: w.created || '12/11/2026'
-}))
+let worlds = []
+
+function loadData() {
+  look = Object.assign({}, defaultLook, load('look', {}))
+  settings = Object.assign({ name: who || 'Player', sens: 1, gfx: 1.5, sound: 1, bg: 0 }, load('settings', {}))
+  recent = load('recentIds', [])
+  visits = load('visitsById', {})
+  favs = load('favs', {})
+  votes = load('votes', {})
+  hearts = load('hearts', {})
+  worlds = load('customWorlds', []).map((w, i) => ({
+    id: w.id || 'w' + i + '_' + String(w.name || '').replace(/\W/g, ''),
+    name: String(w.name || 'My World').slice(0, 28),
+    template: Math.max(0, Math.min(2, Number(w.template) || 0)),
+    created: w.created || '12/11/2026'
+  }))
+}
 
 function allGames() {
   const list = maps.slice()
@@ -1009,7 +1021,8 @@ $('avReset').addEventListener('click', () => {
 
 function showName() {
   document.querySelectorAll('.uname').forEach(el => { el.textContent = settings.name })
-  const handle = settings.name.toLowerCase().replace(/[^a-z0-9_]/g, '') || 'player'
+  const acc = accounts()[who]
+  const handle = acc ? acc.name : 'player'
   document.querySelectorAll('.handle').forEach(el => { el.textContent = handle })
 }
 
@@ -1214,7 +1227,6 @@ function saveSettings() {
   save('settings', settings)
 }
 
-$('nameInput').value = settings.name
 $('nameInput').addEventListener('change', () => {
   const v = $('nameInput').value.trim().slice(0, 20)
   settings.name = v || 'Player'
@@ -1223,7 +1235,6 @@ $('nameInput').addEventListener('change', () => {
   showName()
 })
 
-$('sensInput').value = settings.sens
 $('sensInput').addEventListener('input', () => {
   settings.sens = parseFloat($('sensInput').value)
   saveSettings()
@@ -1472,12 +1483,246 @@ view.addEventListener('wheel', e => { cam.dist = Math.min(40, Math.max(6, cam.di
 
 addEventListener('resize', () => { if (running) fit() })
 
+
+function sha256(msg) {
+  const k = [], h = []
+  const frac = x => ((x - Math.floor(x)) * 4294967296) | 0
+  for (let n = 2, found = 0; found < 64; n++) {
+    let prime = true
+    for (let f = 2; f * f <= n; f++) if (n % f === 0) { prime = false; break }
+    if (!prime) continue
+    if (found < 8) h[found] = frac(Math.pow(n, 1 / 2))
+    k[found] = frac(Math.pow(n, 1 / 3))
+    found++
+  }
+  const bytes = new TextEncoder().encode(msg)
+  const len = bytes.length
+  const total = ((len + 9 + 63) >> 6) << 4
+  const words = new Array(total).fill(0)
+  for (let i = 0; i < len; i++) words[i >> 2] |= bytes[i] << (24 - (i % 4) * 8)
+  words[len >> 2] |= 0x80 << (24 - (len % 4) * 8)
+  words[total - 1] = len * 8
+  const w = new Array(64)
+  for (let i = 0; i < total; i += 16) {
+    let a = h[0], b = h[1], c = h[2], d = h[3], e = h[4], f = h[5], g = h[6], hh = h[7]
+    for (let j = 0; j < 64; j++) {
+      if (j < 16) {
+        w[j] = words[i + j] | 0
+      } else {
+        const x = w[j - 15], y = w[j - 2]
+        const s0 = (x >>> 7 | x << 25) ^ (x >>> 18 | x << 14) ^ (x >>> 3)
+        const s1 = (y >>> 17 | y << 15) ^ (y >>> 19 | y << 13) ^ (y >>> 10)
+        w[j] = (w[j - 16] + s0 + w[j - 7] + s1) | 0
+      }
+      const S1 = (e >>> 6 | e << 26) ^ (e >>> 11 | e << 21) ^ (e >>> 25 | e << 7)
+      const ch = (e & f) ^ (~e & g)
+      const t1 = (hh + S1 + ch + k[j] + w[j]) | 0
+      const S0 = (a >>> 2 | a << 30) ^ (a >>> 13 | a << 19) ^ (a >>> 22 | a << 10)
+      const maj = (a & b) ^ (a & c) ^ (b & c)
+      const t2 = (S0 + maj) | 0
+      hh = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0
+    }
+    h[0] = (h[0] + a) | 0; h[1] = (h[1] + b) | 0; h[2] = (h[2] + c) | 0; h[3] = (h[3] + d) | 0
+    h[4] = (h[4] + e) | 0; h[5] = (h[5] + f) | 0; h[6] = (h[6] + g) | 0; h[7] = (h[7] + hh) | 0
+  }
+  return h.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('')
+}
+
+function hashPass(pass, salt) {
+  let out = salt + ':' + pass
+  for (let i = 0; i < 3000; i++) out = sha256(salt + out)
+  return out
+}
+
+function rawGet(key, def) {
+  try {
+    const v = localStorage.getItem('rotori_' + key)
+    return v === null ? def : JSON.parse(v)
+  } catch (e) {
+    return def
+  }
+}
+
+function rawSet(key, v) {
+  try { localStorage.setItem('rotori_' + key, JSON.stringify(v)) } catch (e) {}
+}
+
+function accounts() {
+  return rawGet('accounts', {})
+}
+
+const oldKeys = ['look', 'settings', 'recentIds', 'visitsById', 'favs', 'votes', 'hearts', 'customWorlds']
+
+function moveOldData(user) {
+  for (const key of oldKeys) {
+    try {
+      const v = localStorage.getItem('rotori_' + key)
+      if (v !== null) localStorage.setItem('rotori_u_' + user + '_' + key, v)
+    } catch (e) {}
+  }
+}
+
+function checkName(name) {
+  if (name.length < 3 || name.length > 20) return 'Usernames must be 3 to 20 characters.'
+  if (!/^[A-Za-z0-9_]+$/.test(name)) return 'Only letters, numbers and _ are allowed.'
+  if (name.startsWith('_') || name.endsWith('_')) return "Usernames can't start or end with _."
+  if ((name.match(/_/g) || []).length > 1) return 'Usernames can have at most one _.'
+  if (accounts()[name.toLowerCase()]) return 'This username is already taken.'
+  return ''
+}
+
+function checkPass(pass, name) {
+  if (pass.length < 8) return 'Passwords must be at least 8 characters.'
+  if (name && pass.toLowerCase().includes(name.toLowerCase())) return "Your password can't contain your username."
+  return ''
+}
+
+function salt() {
+  const a = new Uint8Array(16)
+  try { crypto.getRandomValues(a) } catch (e) { for (let i = 0; i < 16; i++) a[i] = Math.random() * 256 }
+  return Array.from(a, x => x.toString(16).padStart(2, '0')).join('')
+}
+
+function authPage(name) {
+  for (const id of ['welcome', 'signup', 'login']) $(id).classList.toggle('hidden', id !== name)
+  for (const id of ['suName', 'suPass', 'liName', 'liPass']) $(id).value = ''
+  for (const id of ['suNameErr', 'suPassErr', 'liErr']) $(id).textContent = ''
+  document.querySelectorAll('.field').forEach(f => f.classList.remove('bad'))
+  for (const id of ['suPass', 'liPass']) $(id).type = 'password'
+  document.querySelectorAll('.eye').forEach(b => b.classList.remove('on'))
+}
+
+function fillWelcome() {
+  const tiles = []
+  for (let r = 0; r < 4; r++) pics.forEach(p => tiles.push(p.shots[r % 3], p.icon))
+  $('mosaic').innerHTML = tiles.map(src => `<img src="${src}" alt="">`).join('')
+}
+
+function enter(user) {
+  who = user
+  rawSet('session', user)
+  loadData()
+  $('nameInput').value = settings.name
+  $('sensInput').value = settings.sens
+  refreshGames()
+  drawAvatar()
+  showName()
+  markSeg('gfx', 'q', settings.gfx)
+  markSeg('snd', 's', settings.sound)
+  for (const id of ['welcome', 'signup', 'login']) $(id).classList.add('hidden')
+  app.classList.remove('hidden')
+  showSub('foryou')
+  openTab('home')
+}
+
+function logOut() {
+  drawer(false)
+  if (sheetOpen()) closeSheet()
+  rawSet('session', '')
+  who = ''
+  app.classList.add('hidden')
+  authPage('welcome')
+}
+
+$('goSignup').addEventListener('click', () => authPage('signup'))
+$('goLogin').addEventListener('click', () => authPage('login'))
+$('suBack').addEventListener('click', () => authPage('welcome'))
+$('liBack').addEventListener('click', () => authPage('welcome'))
+$('toLogin').addEventListener('click', () => authPage('login'))
+$('toSignup').addEventListener('click', () => authPage('signup'))
+$('logOut').addEventListener('click', logOut)
+
+document.querySelectorAll('.eye').forEach(b => b.addEventListener('click', () => {
+  const input = b.parentElement.querySelector('input')
+  const show = input.type === 'password'
+  input.type = show ? 'text' : 'password'
+  b.classList.toggle('on', show)
+}))
+
+function liveCheck() {
+  const name = $('suName').value.trim()
+  const pass = $('suPass').value
+  const nErr = name ? checkName(name) : ''
+  const pErr = pass ? checkPass(pass, name) : ''
+  $('suNameErr').textContent = nErr
+  $('suPassErr').textContent = pErr
+  $('suName').parentElement.classList.toggle('bad', !!nErr)
+  $('suPass').parentElement.classList.toggle('bad', !!pErr)
+}
+
+$('suName').addEventListener('input', liveCheck)
+$('suPass').addEventListener('input', liveCheck)
+
+$('signupForm').addEventListener('submit', e => {
+  e.preventDefault()
+  const name = $('suName').value.trim()
+  const pass = $('suPass').value
+  const nErr = checkName(name)
+  const pErr = checkPass(pass, name)
+  liveCheck()
+  if (nErr || pErr) {
+    if (!name) $('suNameErr').textContent = 'Pick a username.'
+    if (!pass) $('suPassErr').textContent = 'Pick a password.'
+    return
+  }
+  const all = accounts()
+  const first = Object.keys(all).length === 0
+  const user = name.toLowerCase()
+  const s = salt()
+  all[user] = { name, salt: s, hash: hashPass(pass, s), created: today() }
+  rawSet('accounts', all)
+  if (first) moveOldData(user)
+  who = user
+  const st = load('settings', {})
+  if (!st.name || st.name === 'Player') {
+    st.name = name
+    save('settings', st)
+  }
+  $('suName').blur()
+  $('suPass').blur()
+  enter(user)
+  toast(`Welcome to Rotori, ${name}!`)
+})
+
+$('loginForm').addEventListener('submit', e => {
+  e.preventDefault()
+  const user = $('liName').value.trim().toLowerCase()
+  const pass = $('liPass').value
+  const acc = accounts()[user]
+  if (!user || !pass) {
+    $('liErr').textContent = 'Enter your username and password.'
+    return
+  }
+  if (!acc || hashPass(pass, acc.salt) !== acc.hash) {
+    $('liErr').textContent = 'Incorrect username or password.'
+    return
+  }
+  $('liName').blur()
+  $('liPass').blur()
+  enter(user)
+})
+
+$('forgot').addEventListener('click', () => {
+  $('liErr').textContent = "Accounts are only saved on this phone right now, so passwords can't be reset yet. Make a new account if you forgot it."
+})
+
+const oldBack = window.handleBack
+window.handleBack = function () {
+  if (!$('signup').classList.contains('hidden') || !$('login').classList.contains('hidden')) {
+    authPage('welcome')
+    return true
+  }
+  if (!$('welcome').classList.contains('hidden')) return false
+  return oldBack()
+}
+
 orient(false)
 makePics()
-refreshGames()
-drawAvatar()
-showName()
-markSeg('gfx', 'q', settings.gfx)
-markSeg('snd', 's', settings.sound)
+fillWelcome()
 $('chat').classList.add('closed')
-openTab('home')
+const session = rawGet('session', '')
+if (session && accounts()[session]) enter(session)
+else {
+  app.classList.add('hidden')
+  authPage('welcome')
+}

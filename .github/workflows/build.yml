@@ -23,6 +23,17 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Get Inter font
+        run: |
+          mkdir -p app/src/main/assets/fonts
+          cd /tmp
+          npm pack @fontsource/inter@5
+          tar xzf fontsource-inter-*.tgz
+          for w in 400 600 700 800 900; do
+            cp package/files/inter-latin-$w-normal.woff2 $GITHUB_WORKSPACE/app/src/main/assets/fonts/
+          done
+          cp package/LICENSE $GITHUB_WORKSPACE/app/src/main/assets/fonts/OFL.txt || true
+
       - name: Build
         run: gradle assembleDebug --no-daemon
 
