@@ -7,23 +7,178 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="menu">
-  <div class="top">
-    <div class="logo"><span class="mark"><span></span></span>Rotori</div>
-    <div class="me"><span class="face"></span>Player</div>
+
+<div id="app">
+  <nav id="rail">
+    <div class="brand"><span class="mark"><span></span></span></div>
+    <button class="nav on" data-tab="home">
+      <svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg>Home
+    </button>
+    <button class="nav" data-tab="discover">
+      <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm4 4-5.5 2.5L8 16l5.5-2.5z"/></svg>Discover
+    </button>
+    <button class="nav" data-tab="avatar">
+      <svg viewBox="0 0 24 24"><path d="M9 2h6v6H9zM7 9h10v7H7zM4 9h2v7H4zm14 0h2v7h-2zM8 17h3.5v5H8zm4.5 0H16v5h-3.5z"/></svg>Avatar
+    </button>
+    <button class="nav" data-tab="chat">
+      <svg viewBox="0 0 24 24"><path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9l-5 4V5a1 1 0 0 1 1-1z"/></svg>Chat
+    </button>
+    <button class="nav" data-tab="more">
+      <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>More
+    </button>
+  </nav>
+
+  <main id="content">
+    <header class="bar">
+      <label class="search">
+        <svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 0 1 5.6 11.2l5 5-1.4 1.4-5-5A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>
+        <input id="search" placeholder="Search" autocomplete="off">
+      </label>
+      <div class="me"><img class="head small" alt=""><span class="uname"></span></div>
+    </header>
+
+    <section id="tab-home" class="tab">
+      <div class="hello">
+        <img class="head big" alt="">
+        <div class="hi">Hi, <span class="uname"></span>!</div>
+      </div>
+      <div class="sort" id="contSort">
+        <div class="sortTitle">Continue</div>
+        <div class="row" id="contList"></div>
+      </div>
+      <div class="sort">
+        <div class="sortTitle">Recommended For You</div>
+        <div class="row" id="recList"></div>
+      </div>
+      <div class="sort">
+        <div class="sortTitle">Popular</div>
+        <div class="row" id="popList"></div>
+      </div>
+    </section>
+
+    <section id="tab-discover" class="tab hidden">
+      <div class="sortTitle" id="discTitle">Discover</div>
+      <div class="grid" id="allList"></div>
+    </section>
+
+    <section id="tab-avatar" class="tab hidden">
+      <div class="sortTitle">Avatar</div>
+      <div class="avwrap">
+        <div class="avview">
+          <img id="avImg" alt="">
+          <div class="spin">
+            <button id="rotL">‹</button>
+            <button id="rotR">›</button>
+          </div>
+        </div>
+        <div class="avside">
+          <div class="label">Body Colors</div>
+          <div class="parts" id="partBtns"></div>
+          <div class="swatches" id="swatches"></div>
+          <button id="avReset" class="ghost">Reset to default</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-chat" class="tab hidden">
+      <div class="sortTitle">Chat</div>
+      <div class="empty">
+        <svg viewBox="0 0 24 24"><path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9l-5 4V5a1 1 0 0 1 1-1z"/></svg>
+        <div>No chats yet</div>
+        <span>You can chat with everyone inside a game.</span>
+      </div>
+    </section>
+
+    <section id="tab-more" class="tab hidden">
+      <div class="sortTitle">Settings</div>
+      <div class="setting">
+        <div><b>Display Name</b><span>Shown in chat and the leaderboard</span></div>
+        <input id="nameInput" maxlength="20">
+      </div>
+      <div class="setting">
+        <div><b>Camera Sensitivity</b><span>How fast the camera turns</span></div>
+        <input id="sensInput" type="range" min="0.4" max="2" step="0.1">
+      </div>
+      <div class="setting">
+        <div><b>Graphics Quality</b><span>Lower it if the game lags</span></div>
+        <div class="seg" id="gfx">
+          <button data-q="1">Low</button>
+          <button data-q="1.5">Medium</button>
+          <button data-q="2">High</button>
+        </div>
+      </div>
+      <div class="setting">
+        <div><b>Sound</b><span>Game sound effects</span></div>
+        <div class="seg" id="snd">
+          <button data-s="1">On</button>
+          <button data-s="0">Off</button>
+        </div>
+      </div>
+      <div class="ver">Rotori 1.1</div>
+    </section>
+  </main>
+</div>
+
+<div id="page" class="hidden">
+  <button id="pageBack" class="iconBtn">‹</button>
+  <div class="pageBody">
+    <img id="pageImg" alt="">
+    <div class="pageInfo">
+      <div id="pageTitle"></div>
+      <div class="by">By <b>Rotori</b></div>
+      <button id="playBtn"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button>
+      <div class="stats">
+        <button id="likeBtn"><svg viewBox="0 0 24 24"><path d="M2 10h4v11H2zm6 11h9.5a2 2 0 0 0 2-1.6l1.4-7A2 2 0 0 0 19 10h-5.5l.9-4.3A1.8 1.8 0 0 0 11.5 4L8 10z"/></svg><span id="likePct"></span></button>
+        <div class="stat"><b id="pageVisits"></b><span>Your Visits</span></div>
+        <div class="stat"><b>1</b><span>Max Players</span></div>
+        <div class="stat"><b id="pageGenre"></b><span>Genre</span></div>
+      </div>
+      <div class="about">
+        <div class="label">Description</div>
+        <p id="pageDesc"></p>
+      </div>
+    </div>
   </div>
-  <div class="label">Games</div>
-  <div id="games" class="row"></div>
+</div>
+
+<div id="loading" class="hidden">
+  <img id="loadImg" alt="">
+  <div class="loadText">
+    <div id="loadTitle"></div>
+    <div class="by">By Rotori</div>
+  </div>
+  <div class="loader"><span class="mark"><span></span></span></div>
 </div>
 
 <div id="game" class="hidden">
   <canvas id="view"></canvas>
-  <button id="back" class="btn"><span class="bars"></span></button>
-  <div id="title"></div>
-  <button id="reset" class="btn small">Reset</button>
+  <div class="topLeft">
+    <button id="menuBtn" class="hudBtn"><span class="mark small"><span></span></span></button>
+    <button id="chatBtn" class="hudBtn"><svg viewBox="0 0 24 24"><path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9l-5 4V5a1 1 0 0 1 1-1z"/></svg></button>
+  </div>
+  <div id="chat">
+    <div id="chatLog"></div>
+    <form id="chatForm"><input id="chatInput" maxlength="100" placeholder="Tap here to chat" autocomplete="off"></form>
+  </div>
+  <div id="board">
+    <div class="bhead">People</div>
+    <div class="brow"><span class="uname"></span></div>
+  </div>
   <div id="stick"><div id="knob"></div></div>
   <button id="jump"><span class="arrow"></span></button>
+  <div id="pause" class="hidden">
+    <div class="panel">
+      <div class="ptabs"><span class="on">People</span></div>
+      <div class="prow"><img class="head small" alt=""><span class="uname"></span></div>
+      <div class="pbtns">
+        <button id="resetBtn">Reset Character</button>
+        <button id="leaveBtn">Leave</button>
+        <button id="resumeBtn" class="main">Resume</button>
+      </div>
+    </div>
+  </div>
 </div>
+
 <script src="game.js"></script>
 </body>
 </html>

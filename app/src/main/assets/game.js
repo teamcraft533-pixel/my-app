@@ -227,6 +227,8 @@ function makeBaseplate() {
   return {
     name: 'Baseplate',
     desc: 'The classic. Walk, jump, climb.',
+    about: 'The classic grey baseplate. Climb the rainbow stairs, jump up the floating steps and explore. Nothing to do but hang out.',
+    genre: 'Sandbox', likes: 94,
     sky: '#9fcfff', fog: [90, 330],
     spawn: [0, 1, 0],
     thumb: { eye: [22, 14, 26], target: [6, 2, -2] },
@@ -276,6 +278,8 @@ function makeIslands() {
   return {
     name: 'Sky Islands',
     desc: 'Hop across floating islands.',
+    about: 'Jump from island to island across the sky and reach the flag on the highest island. Fall off and you go back to the start.',
+    genre: 'Obby', likes: 91,
     sky: '#8ec9ff', fog: [70, 280],
     spawn: [0, 0, 0],
     thumb: { eye: [-26, 22, -28], target: [12, 4, 20] },
@@ -344,6 +348,8 @@ function makeTown() {
   return {
     name: 'Block Town',
     desc: 'Explore a little city.',
+    about: 'A little block city with roads, tall buildings, parks and street lamps. Walk around and explore every street.',
+    genre: 'Town and City', likes: 88,
     sky: '#a8d4ff', fog: [70, 300],
     spawn: [20, 0.3, 20],
     thumb: { eye: [48, 26, 62], target: [10, 8, 10] },
@@ -352,6 +358,11 @@ function makeTown() {
 }
 
 const maps = [makeBaseplate(), makeIslands(), makeTown()]
+
+const stage = {
+  name: 'Stage', sky: '#1c1d21', fog: [200, 400], spawn: [0, 0, 0],
+  parts: [part(0, -0.5, 0, 8, 1, 8, '#2b2d31')]
+}
 
 let scene = null
 
@@ -369,7 +380,9 @@ function loadScene(map) {
   scene = { map, buf, count: data.length / 9, solids, sky: hex(map.sky) }
 }
 
-const skin = hex('#f5cd30'), shirt = hex('#0d69ac'), pants = hex('#a4bd47'), black = hex('#1b1b1b')
+const black = hex('#1b1b1b')
+const defaultLook = { head: '#f5cd30', torso: '#0d69ac', larm: '#f5cd30', rarm: '#f5cd30', lleg: '#a4bd47', rleg: '#a4bd47' }
+let look = Object.assign({}, defaultLook)
 const sunDir = norm([0.45, 0.8, 0.35])
 
 let drawList = []
@@ -381,16 +394,16 @@ function cube(m, c) {
 function drawGuy(x, y, z, face, swing, air) {
   const root = mul(trans(x, y, z), rotY(face))
   const put = (m, c) => cube(mul(root, m), c)
-  put(mul(trans(0, 3, 0), scl(2, 2, 1)), shirt)
-  put(mul(trans(0, 4.6, 0), scl(1.2, 1.2, 1.2)), skin)
+  put(mul(trans(0, 3, 0), scl(2, 2, 1)), hex(look.torso))
+  put(mul(trans(0, 4.6, 0), scl(1.2, 1.2, 1.2)), hex(look.head))
   put(mul(trans(-0.25, 4.75, 0.61), scl(0.16, 0.26, 0.02)), black)
   put(mul(trans(0.25, 4.75, 0.61), scl(0.16, 0.26, 0.02)), black)
   put(mul(trans(0, 4.3, 0.61), scl(0.45, 0.08, 0.02)), black)
   for (const s of [-1, 1]) {
     const leg = air ? 0.3 * s : swing * s
-    put(mul(trans(0.5 * s, 2, 0), mul(rotX(leg), mul(trans(0, -1, 0), scl(1, 2, 1)))), pants)
+    put(mul(trans(0.5 * s, 2, 0), mul(rotX(leg), mul(trans(0, -1, 0), scl(1, 2, 1)))), hex(s < 0 ? look.rleg : look.lleg))
     const arm = air ? -2.9 : -swing * s
-    put(mul(trans(1.5 * s, 3.5, 0), mul(rotX(arm), mul(trans(0, -0.5, 0), scl(1, 2, 1)))), skin)
+    put(mul(trans(1.5 * s, 3.5, 0), mul(rotX(arm), mul(trans(0, -0.5, 0), scl(1, 2, 1)))), hex(s < 0 ? look.rarm : look.larm))
   }
 }
 
@@ -511,7 +524,7 @@ function ray(o, d, far) {
 }
 
 const stick = { id: null, x: 0, y: 0, dx: 0, dy: 0 }
-const look = { id: null, x: 0, y: 0 }
+const drag = { id: null, x: 0, y: 0 }
 const keys = {}
 let jumpHeld = false
 
@@ -555,7 +568,10 @@ function step(dt) {
     moveFlat(2, plr.vz * h)
     moveUp(plr.vy * h)
   }
-  if (plr.y < -90) spawn()
+  if (plr.y < -90) {
+    fallSound()
+    spawn()
+  }
 
   const moving = amt > 0.05 && plr.ground
   if (moving) plr.walk += dt * 11 * amt
@@ -593,78 +609,381 @@ function frameScene(w, h) {
 let running = false
 let last = 0
 
-function loop(t) {
-  if (!running) return
-  const dt = Math.min((t - last) / 1000 || 0, 1 / 30)
-  last = t
-  step(dt)
-  frameScene(view.width, view.height)
-  requestAnimationFrame(loop)
+const $ = id => document.getElementById(id)
+
+function load(key, def) {
+  try {
+    const v = localStorage.getItem('rotori_' + key)
+    return v === null ? def : JSON.parse(v)
+  } catch (e) {
+    return def
+  }
+}
+
+function save(key, v) {
+  try { localStorage.setItem('rotori_' + key, JSON.stringify(v)) } catch (e) {}
+}
+
+look = Object.assign({}, defaultLook, load('look', {}))
+const settings = Object.assign({ name: 'Player', sens: 1, gfx: 1.5, sound: 1 }, load('settings', {}))
+let recent = load('recent', [])
+let visits = load('visits', {})
+let liked = load('liked', {})
+
+let audio = null
+function fallSound() {
+  if (!settings.sound) return
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)()
+    const o = audio.createOscillator(), g = audio.createGain()
+    const t = audio.currentTime
+    o.type = 'square'
+    o.frequency.setValueAtTime(520, t)
+    o.frequency.exponentialRampToValueAtTime(140, t + 0.28)
+    g.gain.setValueAtTime(0.12, t)
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.3)
+    o.connect(g).connect(audio.destination)
+    o.start(t)
+    o.stop(t + 0.32)
+  } catch (e) {}
 }
 
 function fit() {
-  const k = Math.min(window.devicePixelRatio || 1, 2)
+  const k = Math.min(window.devicePixelRatio || 1, settings.gfx)
   view.width = Math.floor(innerWidth * k)
   view.height = Math.floor(innerHeight * k)
 }
 
-const menu = document.getElementById('menu')
-const game = document.getElementById('game')
-const title = document.getElementById('title')
+const thumbs = []
 
-function play(i) {
-  loadScene(maps[i])
-  spawn()
-  title.textContent = maps[i].name
-  menu.classList.add('hidden')
-  game.classList.remove('hidden')
-  fit()
-  running = true
-  last = performance.now()
-  requestAnimationFrame(loop)
-}
-
-function leave() {
-  running = false
-  stick.id = look.id = null
-  stick.dx = stick.dy = 0
-  jumpHeld = false
-  document.getElementById('stick').style.display = 'none'
-  game.classList.add('hidden')
-  menu.classList.remove('hidden')
-}
-
-window.handleBack = function () {
-  if (running) {
-    leave()
-    return true
-  }
-  return false
-}
-
-function thumbs() {
-  const row = document.getElementById('games')
+function makeThumbs() {
   maps.forEach((m, i) => {
     loadScene(m)
     spawn()
     const s = m.spawn
     plr.face = Math.atan2(m.thumb.eye[0] - s[0], m.thumb.eye[2] - s[2])
-    view.width = 480
-    view.height = 270
+    view.width = 640
+    view.height = 360
     drawGuy(plr.x, plr.y, plr.z, plr.face, 0, false)
-    render(m.thumb.eye, m.thumb.target, 480, 270, shadowFor())
-    const url = view.toDataURL('image/jpeg', 0.85)
-    const card = document.createElement('div')
-    card.className = 'card'
-    card.innerHTML = `<img src="${url}"><div class="name">${m.name}</div><div class="desc">${m.desc}</div>`
-    card.addEventListener('click', () => play(i))
-    row.appendChild(card)
+    render(m.thumb.eye, m.thumb.target, 640, 360, shadowFor())
+    thumbs[i] = view.toDataURL('image/jpeg', 0.85)
   })
 }
 
-const stickEl = document.getElementById('stick')
-const knob = document.getElementById('knob')
-const jumpEl = document.getElementById('jump')
+let avSpin = 0.5
+let headShot = ''
+
+function drawAvatar() {
+  loadScene(stage)
+  plr.x = 0; plr.y = 0; plr.z = 0
+  view.width = 480
+  view.height = 520
+  drawGuy(0, 0, 0, avSpin, 0, false)
+  render([0, 3.4, 8.2], [0, 2.6, 0], 480, 520, null)
+  $('avImg').src = view.toDataURL('image/jpeg', 0.9)
+
+  view.width = 128
+  view.height = 128
+  drawGuy(0, 0, 0, 0.35, 0, false)
+  render([0, 4.75, 3], [0, 4.55, 0], 128, 128, null)
+  headShot = view.toDataURL('image/jpeg', 0.9)
+  document.querySelectorAll('img.head').forEach(img => { img.src = headShot })
+}
+
+function showName() {
+  document.querySelectorAll('.uname').forEach(el => { el.textContent = settings.name })
+}
+
+const likeIcon = '<svg viewBox="0 0 24 24"><path d="M2 10h4v11H2zm6 11h9.5a2 2 0 0 0 2-1.6l1.4-7A2 2 0 0 0 19 10h-5.5l.9-4.3A1.8 1.8 0 0 0 11.5 4L8 10z"/></svg>'
+
+function likePct(i) {
+  return maps[i].likes + (liked[i] ? 1 : 0)
+}
+
+function card(i, wide) {
+  const m = maps[i]
+  const el = document.createElement('div')
+  el.className = wide ? 'card wide' : 'card'
+  el.innerHTML = `<img src="${thumbs[i]}" alt=""><div class="name"></div><div class="meta">${likeIcon}<span>${likePct(i)}%</span></div>`
+  el.querySelector('.name').textContent = m.name
+  el.addEventListener('click', () => openPage(i))
+  return el
+}
+
+function fillHome() {
+  const cont = $('contList')
+  cont.innerHTML = ''
+  recent.forEach(i => cont.appendChild(card(i, true)))
+  $('contSort').classList.toggle('hidden', recent.length === 0)
+
+  const rec = $('recList')
+  rec.innerHTML = ''
+  maps.forEach((m, i) => rec.appendChild(card(i)))
+
+  const pop = $('popList')
+  pop.innerHTML = ''
+  maps.map((m, i) => i).sort((a, b) => likePct(b) - likePct(a)).forEach(i => pop.appendChild(card(i)))
+}
+
+function fillDiscover(q) {
+  const list = $('allList')
+  list.innerHTML = ''
+  const text = (q || '').trim().toLowerCase()
+  $('discTitle').textContent = text ? `Results for "${q.trim()}"` : 'Discover'
+  maps.forEach((m, i) => {
+    if (text && !m.name.toLowerCase().includes(text) && !m.genre.toLowerCase().includes(text)) return
+    list.appendChild(card(i))
+  })
+  if (!list.children.length) list.innerHTML = '<div class="empty" style="grid-column:1/-1"><div>No results</div><span>Try another word.</span></div>'
+}
+
+function openTab(name) {
+  document.querySelectorAll('.nav').forEach(b => b.classList.toggle('on', b.dataset.tab === name))
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('hidden', t.id !== 'tab-' + name))
+  $('content').scrollTop = 0
+  if (name === 'home') fillHome()
+  if (name === 'discover') fillDiscover($('search').value)
+}
+
+document.querySelectorAll('.nav').forEach(b => b.addEventListener('click', () => {
+  if (b.dataset.tab !== 'discover') $('search').value = ''
+  openTab(b.dataset.tab)
+}))
+
+$('search').addEventListener('input', () => openTab('discover'))
+
+let pageGame = 0
+
+function openPage(i) {
+  pageGame = i
+  const m = maps[i]
+  $('pageImg').src = thumbs[i]
+  $('pageTitle').textContent = m.name
+  $('pageDesc').textContent = m.about
+  $('pageGenre').textContent = m.genre
+  $('pageVisits').textContent = visits[i] || 0
+  $('likePct').textContent = likePct(i) + '%'
+  $('likeBtn').classList.toggle('on', !!liked[i])
+  $('page').scrollTop = 0
+  $('page').classList.remove('hidden')
+}
+
+function closePage() {
+  $('page').classList.add('hidden')
+  fillHome()
+}
+
+$('pageBack').addEventListener('click', closePage)
+
+$('likeBtn').addEventListener('click', () => {
+  liked[pageGame] = !liked[pageGame]
+  save('liked', liked)
+  openPage(pageGame)
+})
+
+$('playBtn').addEventListener('click', () => join(pageGame))
+
+const parts = [['head', 'Head'], ['torso', 'Torso'], ['larm', 'Left Arm'], ['rarm', 'Right Arm'], ['lleg', 'Left Leg'], ['rleg', 'Right Leg']]
+const palette = [
+  '#f5cd30', '#fdea8d', '#cc8e69', '#a05f35', '#7c5c46', '#563c2b',
+  '#ffffff', '#a3a2a5', '#635f62', '#1b2a35', '#c4281c', '#ff66cc',
+  '#da8541', '#e29b40', '#4b974b', '#a4bd47', '#287f47', '#00ffff',
+  '#0d69ac', '#6e99ca', '#2154b9', '#6b327c', '#b480ff', '#111111'
+]
+let pickPart = 'torso'
+
+function fillAvatar() {
+  const pb = $('partBtns')
+  pb.innerHTML = ''
+  for (const [key, label] of parts) {
+    const b = document.createElement('button')
+    b.textContent = label
+    b.className = key === pickPart ? 'on' : ''
+    b.addEventListener('click', () => { pickPart = key; fillAvatar() })
+    pb.appendChild(b)
+  }
+  const sw = $('swatches')
+  sw.innerHTML = ''
+  for (const c of palette) {
+    const b = document.createElement('button')
+    b.style.background = c
+    b.className = look[pickPart] === c ? 'on' : ''
+    b.addEventListener('click', () => {
+      look[pickPart] = c
+      save('look', look)
+      fillAvatar()
+      drawAvatar()
+    })
+    sw.appendChild(b)
+  }
+}
+
+$('rotL').addEventListener('click', () => { avSpin -= 0.6; drawAvatar() })
+$('rotR').addEventListener('click', () => { avSpin += 0.6; drawAvatar() })
+$('avReset').addEventListener('click', () => {
+  look = Object.assign({}, defaultLook)
+  save('look', look)
+  fillAvatar()
+  drawAvatar()
+})
+
+function saveSettings() {
+  save('settings', settings)
+}
+
+$('nameInput').value = settings.name
+$('nameInput').addEventListener('change', () => {
+  const v = $('nameInput').value.trim().slice(0, 20)
+  settings.name = v || 'Player'
+  $('nameInput').value = settings.name
+  saveSettings()
+  showName()
+})
+
+$('sensInput').value = settings.sens
+$('sensInput').addEventListener('input', () => {
+  settings.sens = parseFloat($('sensInput').value)
+  saveSettings()
+})
+
+function markSeg(id, attr, val) {
+  document.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle('on', parseFloat(b.dataset[attr]) === val))
+}
+
+document.querySelectorAll('#gfx button').forEach(b => b.addEventListener('click', () => {
+  settings.gfx = parseFloat(b.dataset.q)
+  saveSettings()
+  markSeg('gfx', 'q', settings.gfx)
+}))
+
+document.querySelectorAll('#snd button').forEach(b => b.addEventListener('click', () => {
+  settings.sound = parseFloat(b.dataset.s)
+  saveSettings()
+  markSeg('snd', 's', settings.sound)
+}))
+
+const app = $('app')
+const game = $('game')
+let current = 0
+
+function join(i) {
+  current = i
+  visits[i] = (visits[i] || 0) + 1
+  save('visits', visits)
+  recent = [i].concat(recent.filter(x => x !== i)).slice(0, 10)
+  save('recent', recent)
+
+  $('loadImg').src = thumbs[i]
+  $('loadTitle').textContent = maps[i].name
+  $('loading').classList.remove('hidden')
+
+  setTimeout(() => {
+    loadScene(maps[i])
+    spawn()
+    $('chatLog').innerHTML = ''
+    sysMsg(`Welcome to ${maps[i].name}!`)
+    sysMsg(`${settings.name} joined the game.`)
+    $('page').classList.add('hidden')
+    app.classList.add('hidden')
+    game.classList.remove('hidden')
+    $('pause').classList.add('hidden')
+    fit()
+    running = true
+    paused = false
+    last = performance.now()
+    requestAnimationFrame(loop)
+    setTimeout(() => $('loading').classList.add('hidden'), 250)
+  }, 1400)
+}
+
+let paused = false
+
+function leave() {
+  running = false
+  paused = false
+  stick.id = drag.id = null
+  stick.dx = stick.dy = 0
+  jumpHeld = false
+  $('stick').style.display = 'none'
+  $('chatInput').blur()
+  game.classList.add('hidden')
+  app.classList.remove('hidden')
+  openPage(current)
+}
+
+function pause(on) {
+  paused = on
+  $('pause').classList.toggle('hidden', !on)
+  stick.id = drag.id = null
+  stick.dx = stick.dy = 0
+  jumpHeld = false
+  $('stick').style.display = 'none'
+}
+
+$('menuBtn').addEventListener('click', () => pause(true))
+$('resumeBtn').addEventListener('click', () => pause(false))
+$('resetBtn').addEventListener('click', () => { pause(false); fallSound(); spawn() })
+$('leaveBtn').addEventListener('click', leave)
+
+function addLine(html) {
+  const log = $('chatLog')
+  const line = document.createElement('div')
+  line.innerHTML = html
+  log.appendChild(line)
+  while (log.children.length > 40) log.removeChild(log.firstChild)
+  log.scrollTop = log.scrollHeight
+}
+
+function esc(t) {
+  return t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+}
+
+function sysMsg(t) {
+  addLine(`<span class="sys">${esc(t)}</span>`)
+}
+
+$('chatBtn').addEventListener('click', () => {
+  const closed = $('chat').classList.toggle('closed')
+  $('chatBtn').classList.toggle('on', !closed)
+  if (!closed) $('chatInput').focus()
+})
+
+$('chatForm').addEventListener('submit', e => {
+  e.preventDefault()
+  const t = $('chatInput').value.trim()
+  if (t) addLine(`<b>${esc(settings.name)}:</b> ${esc(t)}`)
+  $('chatInput').value = ''
+  $('chatInput').blur()
+})
+
+window.handleBack = function () {
+  if (running) {
+    if (paused) pause(false)
+    else pause(true)
+    return true
+  }
+  if (!$('page').classList.contains('hidden')) {
+    closePage()
+    return true
+  }
+  if (!$('tab-home').classList.contains('hidden')) return false
+  $('search').value = ''
+  openTab('home')
+  return true
+}
+
+function loop(t) {
+  if (!running) return
+  const dt = Math.min((t - last) / 1000 || 0, 1 / 30)
+  last = t
+  if (!paused) step(dt)
+  frameScene(view.width, view.height)
+  requestAnimationFrame(loop)
+}
+
+const stickEl = $('stick')
+const knob = $('knob')
+const jumpEl = $('jump')
 
 function showStick() {
   stickEl.style.display = 'block'
@@ -673,23 +992,30 @@ function showStick() {
   knob.style.transform = `translate(${stick.dx}px, ${stick.dy}px)`
 }
 
+function turnCam(dx, dy) {
+  cam.yaw -= dx * 0.009 * settings.sens
+  cam.pitch = Math.min(1.35, Math.max(-0.15, cam.pitch + dy * 0.007 * settings.sens))
+}
+
 game.addEventListener('touchstart', e => {
+  if (paused || e.target.closest('button, input, #pause')) return
   e.preventDefault()
+  $('chatInput').blur()
   for (const t of e.changedTouches) {
-    if (t.target.closest('button')) continue
     if (t.clientX < innerWidth * 0.45 && stick.id === null) {
       stick.id = t.identifier
       stick.x = t.clientX; stick.y = t.clientY
       stick.dx = stick.dy = 0
       showStick()
-    } else if (look.id === null) {
-      look.id = t.identifier
-      look.x = t.clientX; look.y = t.clientY
+    } else if (drag.id === null) {
+      drag.id = t.identifier
+      drag.x = t.clientX; drag.y = t.clientY
     }
   }
 }, { passive: false })
 
 game.addEventListener('touchmove', e => {
+  if (paused) return
   e.preventDefault()
   for (const t of e.changedTouches) {
     if (t.identifier === stick.id) {
@@ -698,10 +1024,9 @@ game.addEventListener('touchmove', e => {
       if (l > 50) { dx *= 50 / l; dy *= 50 / l }
       stick.dx = dx; stick.dy = dy
       showStick()
-    } else if (t.identifier === look.id) {
-      cam.yaw -= (t.clientX - look.x) * 0.009
-      cam.pitch = Math.min(1.35, Math.max(-0.15, cam.pitch + (t.clientY - look.y) * 0.007))
-      look.x = t.clientX; look.y = t.clientY
+    } else if (t.identifier === drag.id) {
+      turnCam(t.clientX - drag.x, t.clientY - drag.y)
+      drag.x = t.clientX; drag.y = t.clientY
     }
   }
 }, { passive: false })
@@ -713,7 +1038,7 @@ function endTouch(e) {
       stick.dx = stick.dy = 0
       stickEl.style.display = 'none'
     }
-    if (t.identifier === look.id) look.id = null
+    if (t.identifier === drag.id) drag.id = null
   }
 }
 game.addEventListener('touchend', endTouch)
@@ -723,22 +1048,28 @@ jumpEl.addEventListener('touchstart', e => { e.preventDefault(); jumpHeld = true
 jumpEl.addEventListener('touchend', e => { e.preventDefault(); jumpHeld = false; jumpEl.classList.remove('down') }, { passive: false })
 jumpEl.addEventListener('touchcancel', () => { jumpHeld = false; jumpEl.classList.remove('down') })
 
-document.getElementById('back').addEventListener('click', leave)
-document.getElementById('reset').addEventListener('click', () => spawn())
-
 let mouseDown = false, mx0 = 0, my0 = 0
 view.addEventListener('mousedown', e => { mouseDown = true; mx0 = e.clientX; my0 = e.clientY })
 addEventListener('mouseup', () => { mouseDown = false })
 addEventListener('mousemove', e => {
-  if (!mouseDown) return
-  cam.yaw -= (e.clientX - mx0) * 0.009
-  cam.pitch = Math.min(1.35, Math.max(-0.15, cam.pitch + (e.clientY - my0) * 0.007))
+  if (!mouseDown || paused) return
+  turnCam(e.clientX - mx0, e.clientY - my0)
   mx0 = e.clientX; my0 = e.clientY
 })
-addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true })
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return
+  keys[e.key.toLowerCase()] = true
+})
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false })
 view.addEventListener('wheel', e => { cam.dist = Math.min(40, Math.max(6, cam.dist + e.deltaY * 0.02)) })
 
 addEventListener('resize', () => { if (running) fit() })
 
-thumbs()
+makeThumbs()
+drawAvatar()
+fillAvatar()
+showName()
+markSeg('gfx', 'q', settings.gfx)
+markSeg('snd', 's', settings.sound)
+$('chat').classList.add('closed')
+openTab('home')
