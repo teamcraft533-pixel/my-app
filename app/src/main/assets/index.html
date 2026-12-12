@@ -18,6 +18,9 @@
     <button class="nav" data-tab="discover">
       <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm4 4-5.5 2.5L8 16l5.5-2.5z"/></svg>Discover
     </button>
+    <button class="nav" data-tab="create">
+      <svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18" fill="none" stroke="currentColor" stroke-width="2"/></svg>Create
+    </button>
     <button class="nav" data-tab="avatar">
       <svg viewBox="0 0 24 24"><path d="M9 2h6v6H9zM7 9h10v7H7zM4 9h2v7H4zm14 0h2v7h-2zM8 17h3.5v5H8zm4.5 0H16v5h-3.5z"/></svg>Avatar
     </button>
@@ -60,6 +63,18 @@
     <section id="tab-discover" class="tab hidden">
       <div class="sortTitle" id="discTitle">Discover</div>
       <div class="grid" id="allList"></div>
+    </section>
+
+    <section id="tab-create" class="tab hidden">
+      <div class="sortTitle">Create a World</div>
+      <p class="createIntro">Start with a template, give your world a name, and publish it to your Rotori home screen on this device.</p>
+      <form id="createForm" class="createPanel">
+        <label>World name<input id="worldName" maxlength="28" placeholder="My Awesome World" required></label>
+        <label>Starting template<select id="worldTemplate"><option value="0">Classic Baseplate</option><option value="1">Sky Islands Obby</option><option value="2">Block Town</option></select></label>
+        <button class="createButton" type="submit">Create World</button>
+      </form>
+      <div class="sortTitle myWorldHeading">My Worlds</div>
+      <div class="grid" id="myWorlds"></div>
     </section>
 
     <section id="tab-avatar" class="tab hidden">
