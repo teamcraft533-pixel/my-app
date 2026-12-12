@@ -358,6 +358,18 @@ function makeTown() {
 }
 
 const maps = [makeBaseplate(), makeIslands(), makeTown()]
+const savedWorlds = load('customWorlds', [])
+savedWorlds.forEach(w => {
+  const template = Math.max(0, Math.min(2, Number(w.template) || 0))
+  const base = JSON.parse(JSON.stringify(maps[template]))
+  base.name = String(w.name || 'My World').slice(0, 28)
+  base.desc = 'A world created with Rotori Creator.'
+  base.about = 'Your own Rotori world, created from a starter template.'
+  base.genre = 'My Creation'
+  base.likes = 0
+  base.customWorld = true
+  maps.push(base)
+})
 
 const stage = {
   name: 'Stage', sky: '#1c1d21', fog: [200, 400], spawn: [0, 0, 0],
@@ -737,12 +749,47 @@ function fillDiscover(q) {
   if (!list.children.length) list.innerHTML = '<div class="empty" style="grid-column:1/-1"><div>No results</div><span>Try another word.</span></div>'
 }
 
+
+function fillMyWorlds() {
+  const list = $('myWorlds')
+  list.innerHTML = ''
+  maps.forEach((m, i) => {
+    if (!m.customWorld) return
+    list.appendChild(card(i))
+  })
+  if (!list.children.length) list.innerHTML = '<div class="empty" style="grid-column:1/-1"><div>No worlds yet</div><span>Create your first world above.</span></div>'
+}
+
+$('createForm').addEventListener('submit', e => {
+  e.preventDefault()
+  const name = $('worldName').value.trim().slice(0, 28)
+  if (!name) return
+  const template = Math.max(0, Math.min(2, Number($('worldTemplate').value) || 0))
+  const base = JSON.parse(JSON.stringify(maps[template]))
+  base.name = name
+  base.desc = 'A world created with Rotori Creator.'
+  base.about = 'Your own Rotori world, created from a starter template.'
+  base.genre = 'My Creation'
+  base.likes = 0
+  base.customWorld = true
+  maps.push(base)
+  const worlds = load('customWorlds', [])
+  worlds.push({ name, template })
+  save('customWorlds', worlds)
+  $('worldName').value = ''
+  makeThumbs()
+  fillMyWorlds()
+  fillHome()
+  fillDiscover($('search').value)
+})
+
 function openTab(name) {
   document.querySelectorAll('.nav').forEach(b => b.classList.toggle('on', b.dataset.tab === name))
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('hidden', t.id !== 'tab-' + name))
   $('content').scrollTop = 0
   if (name === 'home') fillHome()
   if (name === 'discover') fillDiscover($('search').value)
+  if (name === 'create') fillMyWorlds()
 }
 
 document.querySelectorAll('.nav').forEach(b => b.addEventListener('click', () => {
