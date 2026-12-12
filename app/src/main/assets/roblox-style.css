@@ -88,3 +88,17 @@ html, body { background:#0e1015; color:#f8fafc; }
   #stick { bottom:24px; }
   #jump { right:24px; bottom:28px; width:72px; height:72px; }
 }
+
+/* Rotori Creator */
+.createIntro { color:var(--rt-muted); font-size:14px; line-height:1.5; max-width:560px; margin:0 18px 16px 0; }
+.createPanel { max-width:560px; display:grid; gap:14px; padding:18px; margin:0 18px 28px 0; border:1px solid var(--rt-line); border-radius:14px; background:var(--rt-panel); }
+.createPanel label { display:grid; gap:7px; color:#cbd5e1; font-size:13px; font-weight:650; }
+.createPanel input,.createPanel select { width:100%; min-height:44px; padding:0 12px; color:#fff; background:#111722; border:1px solid #3a4352; border-radius:9px; outline:none; }
+.createPanel input:focus,.createPanel select:focus { border-color:var(--rt-blue-bright); }
+.createButton { min-height:46px; padding:0 16px; border-radius:9px; color:#fff; background:var(--rt-blue); font-weight:800; }
+.createButton:active { filter:brightness(.88); }
+.myWorldHeading { margin-top:8px; }
+@media (max-width:700px) {
+ .createPanel { margin-right:14px; padding:14px; }
+ .createIntro { margin-right:14px; }
+}
