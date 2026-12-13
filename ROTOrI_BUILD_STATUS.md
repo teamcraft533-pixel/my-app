@@ -2,6 +2,18 @@
 
 Rotori is a blocky 3D game app for Android, built from this repo by GitHub Actions.
 
+## What's in 1.5
+- New look based on Rokori: Home with Friends row, Recommended For You and Continue
+- Charts: Top Playing Now, Up-and-Coming, Most Popular, Top Rated, each with a full list page
+- New game page: Rating / Active / Visits / Maturity, like-dislike card, info list, Favorite / Follow / Invite / Share / Report menu, Invite or Join Friends menu
+- Servers page: private servers, servers your friends are in, other servers with sort and Exclude Full Servers
+- Moments: capture a moment from the in-game menu, view, join or delete it
+- Chat: chat list with search and a chat screen for each friend (saved on the phone)
+- Me: avatar editor with Marketplace and Customize, hats, face, neck and back items, clothes, saved outfits, undo/redo and Rotos (earn 5 per game)
+- 3 new games: Lava Run, Snowy Village, Tower of Steps
+- Create moved to the side menu
+- Friends, servers and other players are demo data until online play exists
+
 ## What's in 1.4
 - Home: category chips, Standout Games row, Trending on Charts
 - Moments: more clips with reaction counts

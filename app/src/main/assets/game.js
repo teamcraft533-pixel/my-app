@@ -357,9 +357,115 @@ function makeTown() {
   }
 }
 
-const maps = [makeBaseplate(), makeIslands(), makeTown()]
-const ids = ['baseplate', 'islands', 'town']
-const genres = [['Social', 'Hangout'], ['Obby & Platformer', 'Classic Obby'], ['Roleplay & Avatar Sim', 'Town and City']]
+function makeLava() {
+  const list = []
+  const r = rng(33)
+  list.push(part(0, -6, 60, 200, 1, 260, '#ff4b1f', true))
+  list.push(part(0, -6.4, 60, 200, 0.5, 260, '#b3260f', true))
+  list.push(part(0, -0.5, 0, 14, 1, 14, '#6d6e6c'))
+  let x = 0, y = 0, z = 0
+  const steps = []
+  for (let i = 0; i < 22; i++) {
+    z += 6 + r() * 3
+    x += (r() - 0.5) * 10
+    y += r() < 0.6 ? 1 : 0
+    const s = 3 + Math.floor(r() * 3)
+    steps.push([x, y, z])
+    list.push(part(x, y - 0.5, z, s, 1, s, i % 5 === 4 ? '#f5cd30' : '#a3a2a5'))
+    if (i % 7 === 3) {
+      const wall = part(x, y + 1.5, z, s, 3, 0.6, '#ff4b1f', true)
+      wall.kill = true
+      list.push(wall)
+    }
+  }
+  const end = steps[steps.length - 1]
+  list.push(part(end[0], end[1] - 0.5, end[2] + 10, 12, 1, 12, '#4b974b'))
+  list.push(part(end[0], end[1] + 3, end[2] + 14, 0.5, 6, 0.5, '#e0e0e0'))
+  list.push(part(end[0] + 1.4, end[1] + 5.2, end[2] + 14, 2.6, 1.6, 0.2, '#f5cd30', true))
+  for (let i = 0; i < 18; i++) {
+    const h = 6 + r() * 20
+    const px = (r() < 0.5 ? -1 : 1) * (30 + r() * 50)
+    list.push(part(px, h / 2 - 6, r() * 220 - 20, 6 + r() * 8, h, 6 + r() * 8, '#3b3330'))
+  }
+  return {
+    name: 'Lava Run',
+    about: 'The floor is lava. Jump across the grey stones, dodge the lava walls and reach the green platform at the end.',
+    likes: 87,
+    sky: '#ff9a6b', fog: [60, 240],
+    spawn: [0, 0, 0],
+    killY: -5,
+    parts: list
+  }
+}
+
+function pine(list, x, y, z, k) {
+  list.push(part(x, y + 1.5 * k, z, 0.8 * k, 3 * k, 0.8 * k, '#5a3d25'))
+  list.push(part(x, y + 4 * k, z, 4 * k, 2 * k, 4 * k, '#2d6b3c'))
+  list.push(part(x, y + 5.9 * k, z, 2.8 * k, 1.8 * k, 2.8 * k, '#2d6b3c'))
+  list.push(part(x, y + 7.4 * k, z, 1.4 * k, 1.4 * k, 1.4 * k, '#f2f6f8'))
+}
+
+function makeSnow() {
+  const list = []
+  const r = rng(12)
+  list.push(part(0, -0.5, 0, 320, 1, 320, '#eef3f6'))
+  list.push(part(-30, 0.05, 30, 40, 0.1, 30, '#a9d6f0'))
+  const walls = ['#8a5a3a', '#a0522d', '#6e4b33', '#b5835a']
+  for (let i = 0; i < 9; i++) {
+    const a = i / 9 * Math.PI * 2
+    const hx = Math.cos(a) * 46, hz = Math.sin(a) * 46
+    const w = 12 + Math.floor(r() * 5), d = 10 + Math.floor(r() * 4)
+    list.push(part(hx, 4, hz, w, 8, d, walls[i % walls.length]))
+    list.push(part(hx, 8.6, hz, w + 1.4, 1.2, d + 1.4, '#ffffff'))
+    list.push(part(hx, 9.8, hz, w - 2, 1.2, d - 2, '#ffffff'))
+    list.push(part(hx + w / 4, 11, hz, 1.4, 3, 1.4, '#6d6e6c'))
+  }
+  for (let i = 0; i < 40; i++) {
+    const x = (r() - 0.5) * 280, z = (r() - 0.5) * 280
+    if (Math.hypot(x, z) < 62) continue
+    pine(list, x, 0, z, 1 + r() * 0.6)
+  }
+  list.push(part(0, 1.5, 0, 3, 3, 3, '#ffffff'))
+  list.push(part(0, 3.9, 0, 2.2, 2.2, 2.2, '#ffffff'))
+  list.push(part(0, 3.9, 1.15, 0.3, 0.3, 0.6, '#da8541'))
+  list.push(part(0, 5.3, 0, 1.6, 0.8, 1.6, '#1b1b1b'))
+  return {
+    name: 'Snowy Village',
+    about: 'A cozy snowy village with cabins, pine trees, a frozen pond and a snowman in the middle. Hang out and explore.',
+    likes: 92,
+    sky: '#c9dcea', fog: [50, 260],
+    spawn: [10, 0, 12],
+    parts: list
+  }
+}
+
+function makeTower() {
+  const list = []
+  list.push(part(0, -0.5, 0, 220, 1, 220, '#4b974b'))
+  list.push(part(0, 40, 0, 10, 80, 10, '#a3a2a5'))
+  const colors = ['#c4281c', '#da8541', '#f5cd30', '#4b974b', '#0d69ac', '#6b327c']
+  for (let i = 0; i < 80; i++) {
+    const a = i * 0.42
+    const y = i * 1
+    list.push(part(Math.cos(a) * 8.5, y + 0.5, Math.sin(a) * 8.5, 5, 1, 5, colors[Math.floor(i / 8) % colors.length]))
+  }
+  list.push(part(0, 80.5, 0, 14, 1, 14, '#f5cd30'))
+  list.push(part(0, 84, 0, 0.5, 6, 0.5, '#e0e0e0'))
+  list.push(part(1.4, 86.2, 0, 2.6, 1.6, 0.2, '#c4281c', true))
+  for (let i = 0; i < 10; i++) tree(list, Math.cos(i) * 40, 0, Math.sin(i) * 40, 1.1)
+  return {
+    name: 'Tower of Steps',
+    about: 'Climb the rainbow steps that spiral around the tower and reach the flag at the very top. Do not look down.',
+    likes: 84,
+    sky: '#8ec9ff', fog: [80, 320],
+    spawn: [8.5, 1, 0],
+    parts: list
+  }
+}
+
+const maps = [makeBaseplate(), makeIslands(), makeTown(), makeLava(), makeSnow(), makeTower()]
+const ids = ['baseplate', 'islands', 'town', 'lava', 'snow', 'tower']
+const genres = [['Social', 'Hangout'], ['Obby & Platformer', 'Classic Obby'], ['Roleplay & Avatar Sim', 'Town and City'], ['Obby & Platformer', 'Lava Obby'], ['Social', 'Hangout'], ['Obby & Platformer', 'Tower Obby']]
 maps.forEach((m, i) => {
   m.id = ids[i]
   m.tpl = i
@@ -385,7 +491,11 @@ function loadScene(map) {
     min: [p.p[0] - p.s[0] / 2, p.p[1] - p.s[1] / 2, p.p[2] - p.s[2] / 2],
     max: [p.p[0] + p.s[0] / 2, p.p[1] + p.s[1] / 2, p.p[2] + p.s[2] / 2]
   }))
-  scene = { map, buf, count: data.length / 9, solids, sky: hex(map.sky) }
+  const hazards = map.parts.filter(p => p.kill).map(p => ({
+    min: [p.p[0] - p.s[0] / 2, p.p[1] - p.s[1] / 2, p.p[2] - p.s[2] / 2],
+    max: [p.p[0] + p.s[0] / 2, p.p[1] + p.s[1] / 2, p.p[2] + p.s[2] / 2]
+  }))
+  scene = { map, buf, count: data.length / 9, solids, hazards, sky: hex(map.sky) }
 }
 
 const black = hex('#1b1b1b')
@@ -399,19 +509,40 @@ function cube(m, c) {
   drawList.push([m, c])
 }
 
-function drawGuy(x, y, z, face, swing, air) {
+let itemById = {}
+
+function wornColors(lk) {
+  const top = itemById[lk.top], bot = itemById[lk.bottom]
+  return {
+    torso: top ? top.torso : lk.torso,
+    larm: top && top.arms ? top.arms : lk.larm,
+    rarm: top && top.arms ? top.arms : lk.rarm,
+    lleg: bot ? bot.legs : lk.lleg,
+    rleg: bot ? bot.legs : lk.rleg
+  }
+}
+
+function drawGuy(x, y, z, face, swing, air, lk) {
+  lk = lk || look
   const root = mul(trans(x, y, z), rotY(face))
   const put = (m, c) => cube(mul(root, m), c)
-  put(mul(trans(0, 3, 0), scl(2, 2, 1)), hex(look.torso))
-  put(mul(trans(0, 4.6, 0), scl(1.2, 1.2, 1.2)), hex(look.head))
+  const wc = wornColors(lk)
+  put(mul(trans(0, 3, 0), scl(2, 2, 1)), hex(wc.torso))
+  put(mul(trans(0, 4.6, 0), scl(1.2, 1.2, 1.2)), hex(lk.head))
   put(mul(trans(-0.25, 4.75, 0.61), scl(0.16, 0.26, 0.02)), black)
   put(mul(trans(0.25, 4.75, 0.61), scl(0.16, 0.26, 0.02)), black)
   put(mul(trans(0, 4.3, 0.61), scl(0.45, 0.08, 0.02)), black)
   for (const s of [-1, 1]) {
     const leg = air ? 0.3 * s : swing * s
-    put(mul(trans(0.5 * s, 2, 0), mul(rotX(leg), mul(trans(0, -1, 0), scl(1, 2, 1)))), hex(s < 0 ? look.rleg : look.lleg))
+    put(mul(trans(0.5 * s, 2, 0), mul(rotX(leg), mul(trans(0, -1, 0), scl(1, 2, 1)))), hex(s < 0 ? wc.rleg : wc.lleg))
     const arm = air ? -2.9 : -swing * s
-    put(mul(trans(1.5 * s, 3.5, 0), mul(rotX(arm), mul(trans(0, -0.5, 0), scl(1, 2, 1)))), hex(s < 0 ? look.rarm : look.larm))
+    put(mul(trans(1.5 * s, 3.5, 0), mul(rotX(arm), mul(trans(0, -0.5, 0), scl(1, 2, 1)))), hex(s < 0 ? wc.rarm : wc.larm))
+  }
+  const worn = [itemById[lk.top], itemById[lk.bottom]]
+  if (lk.acc) for (const k in lk.acc) worn.push(itemById[lk.acc[k]])
+  for (const it of worn) {
+    if (!it || !it.boxes) continue
+    for (const b of it.boxes) put(mul(trans(b[0], b[1], b[2]), scl(b[3], b[4], b[5])), hex(b[6]))
   }
 }
 
@@ -577,7 +708,7 @@ function step(dt) {
     moveFlat(2, plr.vz * h)
     moveUp(plr.vy * h)
   }
-  if (plr.y < -90) {
+  if (plr.y < (scene.map.killY || -90) || scene.hazards.some(hits)) {
     fallSound()
     spawn()
   }
@@ -615,1114 +746,3 @@ function frameScene(w, h) {
   render(eye, target, w, h, shadowFor())
 }
 
-let running = false
-let last = 0
-
-const $ = id => document.getElementById(id)
-
-let who = ''
-
-function load(key, def) {
-  try {
-    const v = localStorage.getItem('rotori_' + (who ? 'u_' + who + '_' : '') + key)
-    return v === null ? def : JSON.parse(v)
-  } catch (e) {
-    return def
-  }
-}
-
-function save(key, v) {
-  try { localStorage.setItem('rotori_' + (who ? 'u_' + who + '_' : '') + key, JSON.stringify(v)) } catch (e) {}
-}
-
-let settings = {}
-let recent = []
-let visits = {}
-let favs = {}
-let votes = {}
-let hearts = {}
-
-function orient(land) {
-  try { if (window.Android) window.Android.setLandscape(land) } catch (e) {}
-}
-
-let toastTimer = 0
-function toast(t) {
-  const el = $('toast')
-  el.textContent = t
-  el.classList.remove('hidden')
-  clearTimeout(toastTimer)
-  toastTimer = setTimeout(() => el.classList.add('hidden'), 2200)
-}
-
-function shareText(t) {
-  try {
-    if (window.Android) return window.Android.share(t)
-    if (navigator.share) return navigator.share({ text: t })
-  } catch (e) {}
-  toast('Sharing works in the app')
-}
-
-let audio = null
-function fallSound() {
-  if (!settings.sound) return
-  try {
-    audio = audio || new (window.AudioContext || window.webkitAudioContext)()
-    const o = audio.createOscillator(), g = audio.createGain()
-    const t = audio.currentTime
-    o.type = 'square'
-    o.frequency.setValueAtTime(520, t)
-    o.frequency.exponentialRampToValueAtTime(140, t + 0.28)
-    g.gain.setValueAtTime(0.12, t)
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.3)
-    o.connect(g).connect(audio.destination)
-    o.start(t)
-    o.stop(t + 0.32)
-  } catch (e) {}
-}
-
-function fit() {
-  const k = Math.min(window.devicePixelRatio || 1, settings.gfx)
-  view.width = Math.floor(innerWidth * k)
-  view.height = Math.floor(innerHeight * k)
-}
-
-const shotDefs = [
-  {
-    icon: { eye: [7, 5.5, 9], target: [0, 3.6, 1], guy: [0, 1, 0] },
-    shots: [
-      { eye: [22, 14, 26], target: [6, 2, -2], guy: [0, 1, 0] },
-      { eye: [24, 12, 8], target: [38, 6, -12], guy: [37, 6, -12] },
-      { eye: [-12, 18, 30], target: [-30, 12, 48], guy: [-30, 16.5, 48, true] }
-    ],
-    tall: { eye: [28, 13, 6], target: [43, 8, -12], guy: [43, 10, -12, true] }
-  },
-  {
-    icon: { eye: [6, 4.5, 8], target: [0, 3, 0], guy: [0, 0, 0] },
-    shots: [
-      { eye: [-26, 22, -28], target: [12, 4, 20], guy: [0, 0, 0] },
-      { eye: [12, 22, 42], target: [26, 10, 66], guy: [26, 11, 66] },
-      { eye: [30, 36, 112], target: [10, 22, 140], guy: [12, 22, 138] }
-    ],
-    tall: { eye: [6, 8, -14], target: [21, 5, 8], guy: [20.6, 5, 7.7, true] }
-  },
-  {
-    icon: { eye: [25, 5.5, 27], target: [20, 3.5, 20], guy: [20, 0.3, 20] },
-    shots: [
-      { eye: [48, 26, 62], target: [10, 8, 10], guy: [20, 0.3, 20] },
-      { eye: [-8, 3, 20], target: [40, 8, 20], guy: [12, 0.3, 20] },
-      { eye: [70, 70, 70], target: [0, 0, 0], guy: [20, 0.3, 20] }
-    ],
-    tall: { eye: [21, 2.4, 32], target: [20, 14, 0], guy: [20, 0.3, 24] }
-  }
-]
-
-function snap(def, w, h) {
-  const g = def.guy
-  plr.x = g[0]; plr.y = g[1]; plr.z = g[2]
-  plr.face = Math.atan2(def.eye[0] - g[0], def.eye[2] - g[2])
-  view.width = w
-  view.height = h
-  drawGuy(g[0], g[1], g[2], plr.face, g[3] ? 0 : 0.5, !!g[3])
-  render(def.eye, def.target, w, h, shadowFor())
-  return view.toDataURL('image/jpeg', 0.82)
-}
-
-const pics = []
-
-function makePics() {
-  maps.forEach((m, i) => {
-    const d = shotDefs[i]
-    loadScene(m)
-    pics[i] = {
-      icon: snap(d.icon, 256, 256),
-      shots: d.shots.map(s => snap(s, 640, 360)),
-      tall: snap(d.tall, 405, 720)
-    }
-  })
-}
-
-let worlds = []
-
-function loadData() {
-  look = Object.assign({}, defaultLook, load('look', {}))
-  settings = Object.assign({ name: who || 'Player', sens: 1, gfx: 1.5, sound: 1, bg: 0 }, load('settings', {}))
-  recent = load('recentIds', [])
-  visits = load('visitsById', {})
-  favs = load('favs', {})
-  votes = load('votes', {})
-  hearts = load('hearts', {})
-  worlds = load('customWorlds', []).map((w, i) => ({
-    id: w.id || 'w' + i + '_' + String(w.name || '').replace(/\W/g, ''),
-    name: String(w.name || 'My World').slice(0, 28),
-    template: Math.max(0, Math.min(2, Number(w.template) || 0)),
-    created: w.created || '12/11/2026'
-  }))
-}
-
-function allGames() {
-  const list = maps.slice()
-  for (const w of worlds) {
-    const base = maps[w.template]
-    list.push(Object.assign({}, base, {
-      id: w.id,
-      name: w.name,
-      desc: 'A world made in Rotori Build.',
-      about: `${w.name} was made in Rotori Build, starting from the ${base.name} map.`,
-      genre: 'My Creation',
-      sub: base.name,
-      likes: 0,
-      custom: true,
-      created: w.created
-    }))
-  }
-  return list
-}
-
-let games = []
-function refreshGames() { games = allGames() }
-function game_(id) { return games.find(g => g.id === id) }
-function picsOf(g) { return pics[g.tpl] }
-
-function rating(g) {
-  const v = votes[g.id] || 0
-  if (g.custom) return v === 1 ? '100%' : v === -1 ? '0%' : '--'
-  return Math.max(0, Math.min(100, g.likes + v)) + '%'
-}
-
-function rateNum(g) {
-  const r = parseInt(rating(g))
-  return isNaN(r) ? -1 : r
-}
-
-const upIcon = '<svg viewBox="0 0 24 24"><path d="M2 10h4v11H2zm6 11h9.5a2 2 0 0 0 2-1.6l1.4-7A2 2 0 0 0 19 10h-5.5l.9-4.3A1.8 1.8 0 0 0 11.5 4L8 10z"/></svg>'
-
-function wideCard(g) {
-  const el = document.createElement('div')
-  el.className = 'card'
-  el.innerHTML = `<img src="${picsOf(g).shots[0]}" alt=""><div class="name"></div><div class="meta">${upIcon}<span>${rating(g)} Rating</span></div>`
-  el.querySelector('.name').textContent = g.name
-  el.addEventListener('click', () => openSheet(g.id))
-  return el
-}
-
-function sqCard(g) {
-  const el = document.createElement('div')
-  el.className = 'card sq'
-  el.innerHTML = `<img src="${picsOf(g).icon}" alt=""><div class="name"></div><div class="meta">${upIcon}<span>${rating(g)}</span></div>`
-  el.querySelector('.name').textContent = g.name
-  el.addEventListener('click', () => openSheet(g.id))
-  return el
-}
-
-function rankRow(g, n, sub) {
-  const el = document.createElement('button')
-  el.className = 'rankRow'
-  el.innerHTML = `${n ? `<span class="num">${n}</span>` : ''}<img src="${picsOf(g).icon}" alt=""><div class="txt"><b></b><div class="meta">${sub}</div></div>`
-  el.querySelector('b').textContent = g.name
-  el.addEventListener('click', () => openSheet(g.id))
-  return el
-}
-
-function fill(id, items) {
-  const el = $(id)
-  el.innerHTML = ''
-  items.forEach(x => el.appendChild(x))
-  return items.length
-}
-
-function fillHome() {
-  fill('recList', games.filter(g => !g.custom).map(wideCard))
-  const cont = recent.map(game_).filter(Boolean)
-  $('contSort').classList.toggle('hidden', !fill('contList', cont.map(sqCard)))
-  $('mineSort').classList.toggle('hidden', !fill('mineList', games.filter(g => g.custom).map(sqCard)))
-
-  const top = games.filter(g => rateNum(g) >= 0).sort((a, b) => rateNum(b) - rateNum(a))
-  fill('topList', top.map((g, i) => rankRow(g, i + 1, `${upIcon}<span>${rating(g)} Rating</span>`)))
-  const played = games.filter(g => visits[g.id]).sort((a, b) => visits[b.id] - visits[a.id])
-  if (!fill('playedList', played.map((g, i) => rankRow(g, i + 1, `<span>${visits[g.id]} visit${visits[g.id] === 1 ? '' : 's'}</span>`)))) {
-    $('playedList').innerHTML = '<div class="emptyLine">Games you play show up here.</div>'
-  }
-}
-
-function showSub(name) {
-  document.querySelectorAll('.subtabs button').forEach(b => b.classList.toggle('on', b.dataset.sub === name))
-  $('sub-foryou').classList.toggle('hidden', name !== 'foryou')
-  $('sub-charts').classList.toggle('hidden', name !== 'charts')
-}
-
-document.querySelectorAll('.subtabs button').forEach(b => b.addEventListener('click', () => showSub(b.dataset.sub)))
-
-const moments = [
-  { id: 'baseplate', cap: 'Almost at the top of the rainbow stairs' },
-  { id: 'islands', cap: 'One more jump to the next island' },
-  { id: 'town', cap: 'Block Town looks huge from down here' }
-]
-
-const heart = '<svg viewBox="0 0 24 24" class="line"><path d="M12 20s-7.5-4.6-8.8-9.4C2.4 7.4 4.4 4.5 7.4 4.5c2 0 3.5 1.2 4.6 2.8 1.1-1.6 2.6-2.8 4.6-2.8 3 0 5 2.9 4.2 6.1C19.5 15.4 12 20 12 20z"/></svg>'
-const shareIcon = '<svg viewBox="0 0 24 24" class="line"><path d="M14 5v4C7 9 4 13 3.5 19c2-3 5-4.5 10.5-4.5V19l7-7z"/></svg>'
-
-function fillMoments() {
-  const feed = $('feed')
-  feed.innerHTML = ''
-  moments.forEach((mo, i) => {
-    const g = game_(mo.id)
-    const el = document.createElement('div')
-    el.className = 'moment'
-    el.innerHTML = `
-      <img src="${picsOf(g).tall}" alt="">
-      <div class="shade"></div>
-      <div class="mSide">
-        <button class="${hearts[i] ? 'on' : ''}" data-act="heart">${heart}<span>Like</span></button>
-        <button data-act="share">${shareIcon}<span>Share</span></button>
-      </div>
-      <div class="mInfo">
-        <div class="mUser"><span class="mark"><span></span></span>Rotori</div>
-        <div class="mCap"></div>
-        <div class="mGame">
-          <img src="${picsOf(g).icon}" alt="">
-          <div class="txt"><b></b><div class="meta">${upIcon}<span>${rating(g)}</span></div></div>
-          <button class="join">Join</button>
-        </div>
-      </div>`
-    el.querySelector('.mCap').textContent = mo.cap
-    el.querySelector('.mGame b').textContent = g.name
-    el.querySelector('.join').addEventListener('click', () => join(g.id))
-    el.querySelector('.mGame img').addEventListener('click', () => openSheet(g.id))
-    el.querySelector('[data-act=heart]').addEventListener('click', e => {
-      hearts[i] = !hearts[i]
-      save('hearts', hearts)
-      e.currentTarget.classList.toggle('on', !!hearts[i])
-    })
-    el.querySelector('[data-act=share]').addEventListener('click', () => shareText(`Come play ${g.name} on Rotori!`))
-    feed.appendChild(el)
-  })
-}
-
-let tpl = 0
-
-function fillBuild() {
-  fill('templates', maps.map((m, i) => {
-    const b = document.createElement('button')
-    b.className = 'tpl' + (i === tpl ? ' on' : '')
-    b.innerHTML = `<img src="${pics[i].icon}" alt=""><span></span>`
-    b.querySelector('span').textContent = m.name
-    b.addEventListener('click', () => { tpl = i; fillBuild() })
-    return b
-  }))
-  const mine = games.filter(g => g.custom)
-  if (!fill('myWorlds', mine.map(g => rankRow(g, 0, `<span>From ${g.sub}</span>`)))) {
-    $('myWorlds').innerHTML = '<div class="emptyLine">Worlds you create show up here.</div>'
-  }
-}
-
-function today() {
-  const d = new Date()
-  return `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}`
-}
-
-$('createForm').addEventListener('submit', e => {
-  e.preventDefault()
-  const name = $('worldName').value.trim().slice(0, 28)
-  if (!name) {
-    toast('Give your world a name first')
-    return
-  }
-  const w = { id: 'w' + Date.now(), name, template: tpl, created: today() }
-  worlds.push(w)
-  save('customWorlds', worlds)
-  $('worldName').value = ''
-  $('worldName').blur()
-  refreshGames()
-  fillBuild()
-  toast(`${name} created`)
-  openSheet(w.id)
-})
-
-const bodyParts = [['head', 'Head'], ['torso', 'Torso'], ['larm', 'Left Arm'], ['rarm', 'Right Arm'], ['lleg', 'Left Leg'], ['rleg', 'Right Leg']]
-const palette = [
-  '#f5cd30', '#fdea8d', '#cc8e69', '#a05f35', '#7c5c46', '#563c2b',
-  '#ffffff', '#a3a2a5', '#635f62', '#1b2a35', '#c4281c', '#ff66cc',
-  '#da8541', '#e29b40', '#4b974b', '#a4bd47', '#287f47', '#00ffff',
-  '#0d69ac', '#6e99ca', '#2154b9', '#6b327c', '#b480ff', '#111111'
-]
-const backgrounds = [
-  'linear-gradient(#3d6ef2, #1a2c6b)',
-  'linear-gradient(#2a2c33, #16171b)',
-  'linear-gradient(#ff9a5a, #a8355a)',
-  'linear-gradient(#61d39c, #1d6655)',
-  'linear-gradient(#b980ff, #47287f)',
-  'linear-gradient(#ffd86b, #c2782a)',
-  'linear-gradient(#9fdcff, #3f86c9)'
-]
-let pickPart = 'torso'
-let avSpin = 0.5
-
-function drawAvatar() {
-  loadScene(stage)
-  view.width = 540
-  view.height = 680
-  drawGuy(0, 0, 0, avSpin, 0, false)
-  render([0, 3.2, 8.6], [0, 2.7, 0], 540, 680, null)
-  $('avImg').src = view.toDataURL('image/png')
-
-  view.width = 160
-  view.height = 160
-  drawGuy(0, 0, 0, 0.35, 0, false)
-  render([0, 4.75, 3], [0, 4.55, 0], 160, 160, null)
-  const head = view.toDataURL('image/png')
-  document.querySelectorAll('img.head').forEach(img => { img.src = head })
-}
-
-function fillMe() {
-  $('meStage').style.background = backgrounds[settings.bg] || backgrounds[0]
-  fill('bgSwatches', backgrounds.map((bg, i) => {
-    const b = document.createElement('button')
-    b.style.background = bg
-    b.className = i === settings.bg ? 'on' : ''
-    b.addEventListener('click', () => { settings.bg = i; saveSettings(); fillMe() })
-    return b
-  }))
-  fill('partBtns', bodyParts.map(([key, label]) => {
-    const b = document.createElement('button')
-    b.textContent = label
-    b.className = key === pickPart ? 'on' : ''
-    b.addEventListener('click', () => { pickPart = key; fillMe() })
-    return b
-  }))
-  fill('swatches', palette.map(c => {
-    const b = document.createElement('button')
-    b.style.background = c
-    b.className = look[pickPart] === c ? 'on' : ''
-    b.addEventListener('click', () => {
-      look[pickPart] = c
-      save('look', look)
-      fillMe()
-      drawAvatar()
-    })
-    return b
-  }))
-  const played = Object.keys(visits).filter(k => visits[k] && game_(k))
-  $('statGames').textContent = played.length
-  $('statVisits').textContent = played.reduce((n, k) => n + visits[k], 0)
-  const favGames = games.filter(g => favs[g.id])
-  $('statFavs').textContent = favGames.length
-  if (!fill('favList', favGames.map(sqCard))) $('favList').innerHTML = '<div class="emptyLine">Tap Favorite on a game to save it here.</div>'
-}
-
-$('rotL').addEventListener('click', () => { avSpin -= 0.6; drawAvatar() })
-$('rotR').addEventListener('click', () => { avSpin += 0.6; drawAvatar() })
-$('avReset').addEventListener('click', () => {
-  look = Object.assign({}, defaultLook)
-  save('look', look)
-  fillMe()
-  drawAvatar()
-})
-
-function showName() {
-  document.querySelectorAll('.uname').forEach(el => { el.textContent = settings.name })
-  const acc = accounts()[who]
-  const handle = acc ? acc.name : 'player'
-  document.querySelectorAll('.handle').forEach(el => { el.textContent = handle })
-}
-
-let tab = 'home'
-
-function openTab(name) {
-  tab = name
-  document.querySelectorAll('.nav').forEach(b => b.classList.toggle('on', b.dataset.tab === name))
-  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('hidden', t.id !== 'tab-' + name))
-  $('content').classList.toggle('full', name === 'moments')
-  $('content').scrollTop = 0
-  if (name === 'home') fillHome()
-  if (name === 'moments') fillMoments()
-  if (name === 'build') fillBuild()
-  if (name === 'me') fillMe()
-}
-
-document.querySelectorAll('.nav').forEach(b => b.addEventListener('click', () => openTab(b.dataset.tab)))
-
-document.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => {
-  if (b.dataset.goto === 'charts') showSub('charts')
-  else openTab(b.dataset.goto)
-}))
-
-$('addFriends').addEventListener('click', () => toast("Friends need online play, which Rotori doesn't have yet"))
-
-let cur = null
-let slide = 0
-
-const howTo = 'How to Play:\nMove with the joystick on the left side of the screen.\nDrag on the right side to turn the camera.\nTap the jump button to jump, or hold it to keep jumping.\nFall off the map and you respawn at the start.'
-
-function openSheet(id) {
-  const g = game_(id)
-  if (!g) return
-  cur = g
-  const p = picsOf(g)
-  $('gIcon').src = p.icon
-  $('gTitle').textContent = g.name
-  fill('slides', p.shots.map(src => {
-    const img = document.createElement('img')
-    img.src = src
-    return img
-  }))
-  $('slides').scrollLeft = 0
-  slide = 0
-  fill('dots', p.shots.map((s, i) => {
-    const d = document.createElement('span')
-    if (i === 0) d.className = 'on'
-    return d
-  }))
-  updateVotes()
-  updateFav()
-  $('evImg').src = p.shots[1]
-  $('evDate').textContent = 'Sat, Dec 12'
-  $('evTitle').textContent = 'ROTORI 1.2'
-  $('evSub').textContent = 'New home, Moments, Build and Me tabs'
-  $('gDesc').textContent = `${g.about}\n\n${howTo}`
-  $('gDesc').classList.remove('full')
-  $('moreBtn').textContent = 'more'
-  const rows = [
-    ['Visits', visits[g.id] || 0],
-    ['Content Maturity', 'Minimal'],
-    ['Developer', g.custom ? settings.name : 'Rotori Studios'],
-    ['Server Size', 1],
-    ['Genre', g.genre],
-    ['Subgenre', g.sub],
-    ['Created', g.custom ? g.created : '12/11/2026'],
-    ['Updated', g.custom ? g.created : '12/12/2026'],
-    ['Voice Chat', 'Not Supported'],
-    ['Camera', 'Not Supported']
-  ]
-  fill('info', rows.map(([k, v]) => {
-    const r = document.createElement('div')
-    r.className = 'infoRow'
-    r.innerHTML = '<span></span><b></b>'
-    r.querySelector('span').textContent = k
-    r.querySelector('b').textContent = v
-    return r
-  }))
-  fill('alsoList', games.filter(x => x.id !== g.id).map(sqCard))
-  $('menuDelete').classList.toggle('hidden', !g.custom)
-  $('dotsMenu').classList.add('hidden')
-  $('sheetBody').scrollTop = 0
-  $('sheetDim').classList.remove('hidden')
-  $('sheet').classList.add('open')
-}
-
-function closeSheet() {
-  $('sheet').classList.remove('open')
-  $('sheetDim').classList.add('hidden')
-  $('dotsMenu').classList.add('hidden')
-  openTab(tab)
-}
-
-function sheetOpen() {
-  return $('sheet').classList.contains('open')
-}
-
-$('sheetClose').addEventListener('click', closeSheet)
-$('sheetDim').addEventListener('click', closeSheet)
-
-$('slides').addEventListener('scroll', () => {
-  const el = $('slides')
-  const i = Math.round(el.scrollLeft / el.clientWidth)
-  if (i === slide) return
-  slide = i
-  document.querySelectorAll('#dots span').forEach((d, k) => d.classList.toggle('on', k === i))
-})
-
-function updateVotes() {
-  const v = votes[cur.id] || 0
-  $('likePct').textContent = rating(cur)
-  $('upBtn').classList.toggle('on', v === 1)
-  $('downBtn').classList.toggle('on', v === -1)
-}
-
-function vote(n) {
-  votes[cur.id] = votes[cur.id] === n ? 0 : n
-  save('votes', votes)
-  updateVotes()
-}
-
-$('upBtn').addEventListener('click', () => vote(1))
-$('downBtn').addEventListener('click', () => vote(-1))
-
-function updateFav() {
-  const on = !!favs[cur.id]
-  $('favBtn').classList.toggle('on', on)
-  $('favBtn').querySelector('span').textContent = on ? 'Favorited' : 'Favorite'
-  $('menuFav').querySelector('span').textContent = on ? 'Unfavorite' : 'Favorite'
-}
-
-function toggleFav() {
-  favs[cur.id] = !favs[cur.id]
-  if (!favs[cur.id]) delete favs[cur.id]
-  save('favs', favs)
-  updateFav()
-}
-
-$('favBtn').addEventListener('click', toggleFav)
-$('menuFav').addEventListener('click', () => { toggleFav(); $('dotsMenu').classList.add('hidden') })
-
-function shareGame() {
-  shareText(`Come play ${cur.name} on Rotori!`)
-  $('dotsMenu').classList.add('hidden')
-}
-
-$('shareBtn').addEventListener('click', shareGame)
-$('menuShare').addEventListener('click', shareGame)
-
-$('menuDelete').addEventListener('click', () => {
-  const name = cur.name
-  worlds = worlds.filter(w => w.id !== cur.id)
-  save('customWorlds', worlds)
-  recent = recent.filter(x => x !== cur.id)
-  save('recentIds', recent)
-  refreshGames()
-  closeSheet()
-  toast(`${name} deleted`)
-})
-
-$('dotsBtn').addEventListener('click', () => $('dotsMenu').classList.toggle('hidden'))
-
-$('moreBtn').addEventListener('click', () => {
-  const full = $('gDesc').classList.toggle('full')
-  $('moreBtn').textContent = full ? 'less' : 'more'
-})
-
-$('playBtn').addEventListener('click', () => join(cur.id))
-
-function fillSearch() {
-  const q = $('searchInput').value.trim().toLowerCase()
-  const found = games.filter(g => !q || g.name.toLowerCase().includes(q) || g.genre.toLowerCase().includes(q))
-  if (!fill('searchList', found.map(g => rankRow(g, 0, `${upIcon}<span>${rating(g)}</span>`)))) {
-    $('searchList').innerHTML = '<div class="emptyLine">No results. Try another word.</div>'
-  }
-}
-
-$('searchOpen').addEventListener('click', () => {
-  $('search').classList.remove('hidden')
-  $('searchInput').value = ''
-  fillSearch()
-  $('searchInput').focus()
-})
-$('searchInput').addEventListener('input', fillSearch)
-$('searchBack').addEventListener('click', () => { $('searchInput').blur(); $('search').classList.add('hidden') })
-$('searchList').addEventListener('click', () => $('search').classList.add('hidden'))
-
-$('bellOpen').addEventListener('click', () => $('bell').classList.remove('hidden'))
-$('bellBack').addEventListener('click', () => $('bell').classList.add('hidden'))
-
-function drawer(on) {
-  $('drawer').classList.toggle('open', on)
-  $('drawerDim').classList.toggle('hidden', !on)
-  if (!on) $('nameInput').blur()
-}
-
-$('menuOpen').addEventListener('click', () => drawer(true))
-$('drawerDim').addEventListener('click', () => drawer(false))
-
-function saveSettings() {
-  save('settings', settings)
-}
-
-$('nameInput').addEventListener('change', () => {
-  const v = $('nameInput').value.trim().slice(0, 20)
-  settings.name = v || 'Player'
-  $('nameInput').value = settings.name
-  saveSettings()
-  showName()
-})
-
-$('sensInput').addEventListener('input', () => {
-  settings.sens = parseFloat($('sensInput').value)
-  saveSettings()
-})
-
-function markSeg(id, attr, val) {
-  document.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle('on', parseFloat(b.dataset[attr]) === val))
-}
-
-document.querySelectorAll('#gfx button').forEach(b => b.addEventListener('click', () => {
-  settings.gfx = parseFloat(b.dataset.q)
-  saveSettings()
-  markSeg('gfx', 'q', settings.gfx)
-}))
-
-document.querySelectorAll('#snd button').forEach(b => b.addEventListener('click', () => {
-  settings.sound = parseFloat(b.dataset.s)
-  saveSettings()
-  markSeg('snd', 's', settings.sound)
-}))
-
-const app = $('app')
-const gameEl = $('game')
-let playing = null
-let paused = false
-
-function join(id) {
-  const g = game_(id)
-  if (!g) return
-  playing = g
-  visits[id] = (visits[id] || 0) + 1
-  save('visitsById', visits)
-  recent = [id].concat(recent.filter(x => x !== id)).slice(0, 10)
-  save('recentIds', recent)
-
-  orient(true)
-  $('loadImg').src = picsOf(g).icon
-  $('loadTitle').textContent = g.name
-  $('loading').classList.remove('hidden')
-
-  setTimeout(() => {
-    loadScene(g)
-    spawn()
-    $('chatLog').innerHTML = ''
-    sysMsg(`Welcome to ${g.name}!`)
-    sysMsg(`${settings.name} joined the game.`)
-    app.classList.add('hidden')
-    $('sheet').classList.add('hidden')
-    $('sheetDim').classList.add('hidden')
-    gameEl.classList.remove('hidden')
-    $('pause').classList.add('hidden')
-    fit()
-    running = true
-    paused = false
-    last = performance.now()
-    requestAnimationFrame(loop)
-    setTimeout(() => $('loading').classList.add('hidden'), 300)
-  }, 1400)
-}
-
-function leave() {
-  running = false
-  paused = false
-  stick.id = drag.id = null
-  stick.dx = stick.dy = 0
-  jumpHeld = false
-  $('stick').style.display = 'none'
-  $('chatInput').blur()
-  orient(false)
-  gameEl.classList.add('hidden')
-  app.classList.remove('hidden')
-  $('sheet').classList.remove('hidden')
-  openTab(tab)
-  openSheet(playing.id)
-}
-
-function pause(on) {
-  paused = on
-  $('pause').classList.toggle('hidden', !on)
-  stick.id = drag.id = null
-  stick.dx = stick.dy = 0
-  jumpHeld = false
-  $('stick').style.display = 'none'
-}
-
-$('menuBtn').addEventListener('click', () => pause(true))
-$('resumeBtn').addEventListener('click', () => pause(false))
-$('resetBtn').addEventListener('click', () => { pause(false); fallSound(); spawn() })
-$('leaveBtn').addEventListener('click', leave)
-
-function addLine(html) {
-  const log = $('chatLog')
-  const line = document.createElement('div')
-  line.innerHTML = html
-  log.appendChild(line)
-  while (log.children.length > 40) log.removeChild(log.firstChild)
-  log.scrollTop = log.scrollHeight
-}
-
-function esc(t) {
-  return t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
-}
-
-function sysMsg(t) {
-  addLine(`<span class="sys">${esc(t)}</span>`)
-}
-
-$('chatBtn').addEventListener('click', () => {
-  const closed = $('chat').classList.toggle('closed')
-  $('chatBtn').classList.toggle('on', !closed)
-  if (!closed) $('chatInput').focus()
-})
-
-$('chatForm').addEventListener('submit', e => {
-  e.preventDefault()
-  const t = $('chatInput').value.trim()
-  if (t) addLine(`<b>${esc(settings.name)}:</b> ${esc(t)}`)
-  $('chatInput').value = ''
-  $('chatInput').blur()
-})
-
-window.handleBack = function () {
-  if (running) {
-    pause(!paused)
-    return true
-  }
-  if (!$('dotsMenu').classList.contains('hidden')) {
-    $('dotsMenu').classList.add('hidden')
-    return true
-  }
-  for (const id of ['search', 'bell']) {
-    if (!$(id).classList.contains('hidden')) {
-      $(id).classList.add('hidden')
-      return true
-    }
-  }
-  if ($('drawer').classList.contains('open')) {
-    drawer(false)
-    return true
-  }
-  if (sheetOpen()) {
-    closeSheet()
-    return true
-  }
-  if (tab !== 'home') {
-    openTab('home')
-    return true
-  }
-  if (!$('sub-charts').classList.contains('hidden')) {
-    showSub('foryou')
-    return true
-  }
-  return false
-}
-
-function loop(t) {
-  if (!running) return
-  const dt = Math.min((t - last) / 1000 || 0, 1 / 30)
-  last = t
-  if (!paused) step(dt)
-  frameScene(view.width, view.height)
-  requestAnimationFrame(loop)
-}
-
-const stickEl = $('stick')
-const knob = $('knob')
-const jumpEl = $('jump')
-
-function showStick() {
-  stickEl.style.display = 'block'
-  stickEl.style.left = stick.x - 60 + 'px'
-  stickEl.style.top = stick.y - 60 + 'px'
-  knob.style.transform = `translate(${stick.dx}px, ${stick.dy}px)`
-}
-
-function turnCam(dx, dy) {
-  cam.yaw -= dx * 0.009 * settings.sens
-  cam.pitch = Math.min(1.35, Math.max(-0.15, cam.pitch + dy * 0.007 * settings.sens))
-}
-
-gameEl.addEventListener('touchstart', e => {
-  if (paused || e.target.closest('button, input, #pause')) return
-  e.preventDefault()
-  $('chatInput').blur()
-  for (const t of e.changedTouches) {
-    if (t.clientX < innerWidth * 0.45 && stick.id === null) {
-      stick.id = t.identifier
-      stick.x = t.clientX; stick.y = t.clientY
-      stick.dx = stick.dy = 0
-      showStick()
-    } else if (drag.id === null) {
-      drag.id = t.identifier
-      drag.x = t.clientX; drag.y = t.clientY
-    }
-  }
-}, { passive: false })
-
-gameEl.addEventListener('touchmove', e => {
-  if (paused) return
-  e.preventDefault()
-  for (const t of e.changedTouches) {
-    if (t.identifier === stick.id) {
-      let dx = t.clientX - stick.x, dy = t.clientY - stick.y
-      const l = Math.hypot(dx, dy)
-      if (l > 50) { dx *= 50 / l; dy *= 50 / l }
-      stick.dx = dx; stick.dy = dy
-      showStick()
-    } else if (t.identifier === drag.id) {
-      turnCam(t.clientX - drag.x, t.clientY - drag.y)
-      drag.x = t.clientX; drag.y = t.clientY
-    }
-  }
-}, { passive: false })
-
-function endTouch(e) {
-  for (const t of e.changedTouches) {
-    if (t.identifier === stick.id) {
-      stick.id = null
-      stick.dx = stick.dy = 0
-      stickEl.style.display = 'none'
-    }
-    if (t.identifier === drag.id) drag.id = null
-  }
-}
-gameEl.addEventListener('touchend', endTouch)
-gameEl.addEventListener('touchcancel', endTouch)
-
-jumpEl.addEventListener('touchstart', e => { e.preventDefault(); jumpHeld = true; jumpEl.classList.add('down') }, { passive: false })
-jumpEl.addEventListener('touchend', e => { e.preventDefault(); jumpHeld = false; jumpEl.classList.remove('down') }, { passive: false })
-jumpEl.addEventListener('touchcancel', () => { jumpHeld = false; jumpEl.classList.remove('down') })
-
-let mouseDown = false, mx0 = 0, my0 = 0
-view.addEventListener('mousedown', e => { mouseDown = true; mx0 = e.clientX; my0 = e.clientY })
-addEventListener('mouseup', () => { mouseDown = false })
-addEventListener('mousemove', e => {
-  if (!mouseDown || paused) return
-  turnCam(e.clientX - mx0, e.clientY - my0)
-  mx0 = e.clientX; my0 = e.clientY
-})
-addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT') return
-  keys[e.key.toLowerCase()] = true
-})
-addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false })
-view.addEventListener('wheel', e => { cam.dist = Math.min(40, Math.max(6, cam.dist + e.deltaY * 0.02)) })
-
-addEventListener('resize', () => { if (running) fit() })
-
-
-function sha256(msg) {
-  const k = [], h = []
-  const frac = x => ((x - Math.floor(x)) * 4294967296) | 0
-  for (let n = 2, found = 0; found < 64; n++) {
-    let prime = true
-    for (let f = 2; f * f <= n; f++) if (n % f === 0) { prime = false; break }
-    if (!prime) continue
-    if (found < 8) h[found] = frac(Math.pow(n, 1 / 2))
-    k[found] = frac(Math.pow(n, 1 / 3))
-    found++
-  }
-  const bytes = new TextEncoder().encode(msg)
-  const len = bytes.length
-  const total = ((len + 9 + 63) >> 6) << 4
-  const words = new Array(total).fill(0)
-  for (let i = 0; i < len; i++) words[i >> 2] |= bytes[i] << (24 - (i % 4) * 8)
-  words[len >> 2] |= 0x80 << (24 - (len % 4) * 8)
-  words[total - 1] = len * 8
-  const w = new Array(64)
-  for (let i = 0; i < total; i += 16) {
-    let a = h[0], b = h[1], c = h[2], d = h[3], e = h[4], f = h[5], g = h[6], hh = h[7]
-    for (let j = 0; j < 64; j++) {
-      if (j < 16) {
-        w[j] = words[i + j] | 0
-      } else {
-        const x = w[j - 15], y = w[j - 2]
-        const s0 = (x >>> 7 | x << 25) ^ (x >>> 18 | x << 14) ^ (x >>> 3)
-        const s1 = (y >>> 17 | y << 15) ^ (y >>> 19 | y << 13) ^ (y >>> 10)
-        w[j] = (w[j - 16] + s0 + w[j - 7] + s1) | 0
-      }
-      const S1 = (e >>> 6 | e << 26) ^ (e >>> 11 | e << 21) ^ (e >>> 25 | e << 7)
-      const ch = (e & f) ^ (~e & g)
-      const t1 = (hh + S1 + ch + k[j] + w[j]) | 0
-      const S0 = (a >>> 2 | a << 30) ^ (a >>> 13 | a << 19) ^ (a >>> 22 | a << 10)
-      const maj = (a & b) ^ (a & c) ^ (b & c)
-      const t2 = (S0 + maj) | 0
-      hh = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0
-    }
-    h[0] = (h[0] + a) | 0; h[1] = (h[1] + b) | 0; h[2] = (h[2] + c) | 0; h[3] = (h[3] + d) | 0
-    h[4] = (h[4] + e) | 0; h[5] = (h[5] + f) | 0; h[6] = (h[6] + g) | 0; h[7] = (h[7] + hh) | 0
-  }
-  return h.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('')
-}
-
-function hashPass(pass, salt) {
-  let out = salt + ':' + pass
-  for (let i = 0; i < 3000; i++) out = sha256(salt + out)
-  return out
-}
-
-function rawGet(key, def) {
-  try {
-    const v = localStorage.getItem('rotori_' + key)
-    return v === null ? def : JSON.parse(v)
-  } catch (e) {
-    return def
-  }
-}
-
-function rawSet(key, v) {
-  try { localStorage.setItem('rotori_' + key, JSON.stringify(v)) } catch (e) {}
-}
-
-function accounts() {
-  return rawGet('accounts', {})
-}
-
-const oldKeys = ['look', 'settings', 'recentIds', 'visitsById', 'favs', 'votes', 'hearts', 'customWorlds']
-
-function moveOldData(user) {
-  for (const key of oldKeys) {
-    try {
-      const v = localStorage.getItem('rotori_' + key)
-      if (v !== null) localStorage.setItem('rotori_u_' + user + '_' + key, v)
-    } catch (e) {}
-  }
-}
-
-function checkName(name) {
-  if (name.length < 3 || name.length > 20) return 'Usernames must be 3 to 20 characters.'
-  if (!/^[A-Za-z0-9_]+$/.test(name)) return 'Only letters, numbers and _ are allowed.'
-  if (name.startsWith('_') || name.endsWith('_')) return "Usernames can't start or end with _."
-  if ((name.match(/_/g) || []).length > 1) return 'Usernames can have at most one _.'
-  if (accounts()[name.toLowerCase()]) return 'This username is already taken.'
-  return ''
-}
-
-function checkPass(pass, name) {
-  if (pass.length < 8) return 'Passwords must be at least 8 characters.'
-  if (name && pass.toLowerCase().includes(name.toLowerCase())) return "Your password can't contain your username."
-  return ''
-}
-
-function salt() {
-  const a = new Uint8Array(16)
-  try { crypto.getRandomValues(a) } catch (e) { for (let i = 0; i < 16; i++) a[i] = Math.random() * 256 }
-  return Array.from(a, x => x.toString(16).padStart(2, '0')).join('')
-}
-
-function authPage(name) {
-  for (const id of ['welcome', 'signup', 'login']) $(id).classList.toggle('hidden', id !== name)
-  for (const id of ['suName', 'suPass', 'liName', 'liPass']) $(id).value = ''
-  for (const id of ['suNameErr', 'suPassErr', 'liErr']) $(id).textContent = ''
-  document.querySelectorAll('.field').forEach(f => f.classList.remove('bad'))
-  for (const id of ['suPass', 'liPass']) $(id).type = 'password'
-  document.querySelectorAll('.eye').forEach(b => b.classList.remove('on'))
-}
-
-function fillWelcome() {
-  const tiles = []
-  for (let r = 0; r < 4; r++) pics.forEach(p => tiles.push(p.shots[r % 3], p.icon))
-  $('mosaic').innerHTML = tiles.map(src => `<img src="${src}" alt="">`).join('')
-}
-
-function enter(user) {
-  who = user
-  rawSet('session', user)
-  loadData()
-  $('nameInput').value = settings.name
-  $('sensInput').value = settings.sens
-  refreshGames()
-  drawAvatar()
-  showName()
-  markSeg('gfx', 'q', settings.gfx)
-  markSeg('snd', 's', settings.sound)
-  for (const id of ['welcome', 'signup', 'login']) $(id).classList.add('hidden')
-  app.classList.remove('hidden')
-  showSub('foryou')
-  openTab('home')
-}
-
-function logOut() {
-  drawer(false)
-  if (sheetOpen()) closeSheet()
-  rawSet('session', '')
-  who = ''
-  app.classList.add('hidden')
-  authPage('welcome')
-}
-
-$('goSignup').addEventListener('click', () => authPage('signup'))
-$('goLogin').addEventListener('click', () => authPage('login'))
-$('suBack').addEventListener('click', () => authPage('welcome'))
-$('liBack').addEventListener('click', () => authPage('welcome'))
-$('toLogin').addEventListener('click', () => authPage('login'))
-$('toSignup').addEventListener('click', () => authPage('signup'))
-$('logOut').addEventListener('click', logOut)
-
-document.querySelectorAll('.eye').forEach(b => b.addEventListener('click', () => {
-  const input = b.parentElement.querySelector('input')
-  const show = input.type === 'password'
-  input.type = show ? 'text' : 'password'
-  b.classList.toggle('on', show)
-}))
-
-function liveCheck() {
-  const name = $('suName').value.trim()
-  const pass = $('suPass').value
-  const nErr = name ? checkName(name) : ''
-  const pErr = pass ? checkPass(pass, name) : ''
-  $('suNameErr').textContent = nErr
-  $('suPassErr').textContent = pErr
-  $('suName').parentElement.classList.toggle('bad', !!nErr)
-  $('suPass').parentElement.classList.toggle('bad', !!pErr)
-}
-
-$('suName').addEventListener('input', liveCheck)
-$('suPass').addEventListener('input', liveCheck)
-
-$('signupForm').addEventListener('submit', e => {
-  e.preventDefault()
-  const name = $('suName').value.trim()
-  const pass = $('suPass').value
-  const nErr = checkName(name)
-  const pErr = checkPass(pass, name)
-  liveCheck()
-  if (nErr || pErr) {
-    if (!name) $('suNameErr').textContent = 'Pick a username.'
-    if (!pass) $('suPassErr').textContent = 'Pick a password.'
-    return
-  }
-  const all = accounts()
-  const first = Object.keys(all).length === 0
-  const user = name.toLowerCase()
-  const s = salt()
-  all[user] = { name, salt: s, hash: hashPass(pass, s), created: today() }
-  rawSet('accounts', all)
-  if (first) moveOldData(user)
-  who = user
-  const st = load('settings', {})
-  if (!st.name || st.name === 'Player') {
-    st.name = name
-    save('settings', st)
-  }
-  $('suName').blur()
-  $('suPass').blur()
-  enter(user)
-  toast(`Welcome to Rotori, ${name}!`)
-})
-
-$('loginForm').addEventListener('submit', e => {
-  e.preventDefault()
-  const user = $('liName').value.trim().toLowerCase()
-  const pass = $('liPass').value
-  const acc = accounts()[user]
-  if (!user || !pass) {
-    $('liErr').textContent = 'Enter your username and password.'
-    return
-  }
-  if (!acc || hashPass(pass, acc.salt) !== acc.hash) {
-    $('liErr').textContent = 'Incorrect username or password.'
-    return
-  }
-  $('liName').blur()
-  $('liPass').blur()
-  enter(user)
-})
-
-$('forgot').addEventListener('click', () => {
-  $('liErr').textContent = "Accounts are only saved on this phone right now, so passwords can't be reset yet. Make a new account if you forgot it."
-})
-
-const oldBack = window.handleBack
-window.handleBack = function () {
-  if (!$('signup').classList.contains('hidden') || !$('login').classList.contains('hidden')) {
-    authPage('welcome')
-    return true
-  }
-  if (!$('welcome').classList.contains('hidden')) return false
-  return oldBack()
-}
-
-orient(false)
-makePics()
-fillWelcome()
-$('chat').classList.add('closed')
-const session = rawGet('session', '')
-if (session && accounts()[session]) enter(session)
-else {
-  app.classList.add('hidden')
-  authPage('welcome')
-}

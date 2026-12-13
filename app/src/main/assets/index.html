@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Rotori</title>
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="style-pack.css">
 </head>
 <body>
 
@@ -56,12 +55,13 @@
 </div>
 
 <div id="app">
-  <header class="top">
-    <button class="icon" id="menuOpen"><svg viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg></button>
+  <header class="top" id="homeTop">
+    <button class="icon menuBtn"><svg viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg><i class="ping"></i></button>
     <div class="logo"><span class="mark"><span></span></span>ROTORI</div>
     <div class="topRight">
-      <button class="icon" id="searchOpen"><svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 0 1 5.6 11.2l5 5-1.4 1.4-5-5A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg></button>
-      <button class="icon" id="bellOpen"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 1 6 6v4l2 3v1H4v-1l2-3V9a6 6 0 0 1 6-6zm-2 16h4a2 2 0 0 1-4 0z"/></svg></button>
+      <button class="icon searchBtn"><svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 0 1 5.6 11.2l5 5-1.4 1.4-5-5A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg></button>
+      <button class="icon coinBtn"><svg viewBox="0 0 24 24" class="line"><path d="M12 2.8 20 7.4v9.2L12 21.2 4 16.6V7.4z"/><circle cx="12" cy="12" r="3.4"/></svg></button>
+      <button class="icon bellBtn"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 1 6 6v4l2 3v1H4v-1l2-3V9a6 6 0 0 1 6-6zm-2 16h4a2 2 0 0 1-4 0z"/></svg><b class="badge hidden"></b></button>
     </div>
   </header>
 
@@ -73,27 +73,14 @@
       </div>
 
       <div id="sub-foryou">
-        <div class="friends">
-          <button class="friend" id="addFriends">
-            <span class="bubble"><svg viewBox="0 0 24 24"><path d="M9 3h5v5H9zM6 10h7v2H8v6H6zm11 3h2v3h3v2h-3v3h-2v-3h-3v-2h3z"/></svg></span>
-            <span>Add friends</span>
-          </button>
-          <button class="friend" data-goto="me">
-            <span class="bubble"><img class="head fill" alt=""></span>
-            <span class="uname"></span>
-          </button>
-        </div>
-
-        <div class="cats" id="cats"></div>
-
-        <div class="sortTitle">Standout Games</div>
-        <div class="row" id="standList"></div>
+        <button class="sortTitle link" id="friendsTitle"><span>Friends</span><span class="count" id="friendCount"></span><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7-1.4-1.4 5.6-5.6-5.6-5.6z"/></svg></button>
+        <div class="friends" id="friendRow"></div>
 
         <div class="sortTitle">Recommended For You</div>
         <div class="grid2" id="recList"></div>
 
         <div id="contSort">
-          <button class="sortTitle link" data-goto="charts">Continue <svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7-1.4-1.4 5.6-5.6-5.6-5.6z"/></svg></button>
+          <button class="sortTitle link" id="contMore">Continue <svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7-1.4-1.4 5.6-5.6-5.6-5.6z"/></svg></button>
           <div class="row" id="contList"></div>
         </div>
 
@@ -103,96 +90,65 @@
         </div>
       </div>
 
-      <div id="sub-charts" class="hidden">
-        <div class="sortTitle">Top Rated</div>
-        <div class="rank" id="topList"></div>
-        <div class="sortTitle">Trending</div>
-        <div class="rank" id="trendList"></div>
-        <div class="sortTitle">Most Played By You</div>
-        <div class="rank" id="playedList"></div>
-      </div>
+      <div id="sub-charts" class="hidden"></div>
     </section>
 
     <section id="tab-moments" class="tab hidden">
-      <div id="feed"></div>
-    </section>
-
-    <section id="tab-build" class="tab hidden pad">
-      <div class="bigTitle">Build</div>
-      <p class="muted">Pick a starting map, name your world and it shows up on your Home under Made By You.</p>
-      <div class="label">Start from</div>
-      <div class="templates" id="templates"></div>
-      <form id="createForm">
-        <input id="worldName" maxlength="28" placeholder="Name your world" autocomplete="off">
-        <button type="submit" class="blue">Create</button>
-      </form>
-      <div class="sortTitle">Your Worlds</div>
-      <div class="rank" id="myWorlds"></div>
+      <div class="tabTop">
+        <button class="icon menuBtn"><svg viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg><i class="ping"></i></button>
+        <div class="tabTitle">Moments</div>
+        <button class="icon" id="momentAdd"><svg viewBox="0 0 24 24"><path d="M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z"/></svg></button>
+        <button class="icon" id="momentMore"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18" cy="12" r="1.7"/></svg></button>
+      </div>
+      <div class="momentGrid" id="momentGrid"></div>
+      <div class="emptyMid" id="momentEmpty">
+        <div>No moments yet</div>
+        <span>Open a game, tap the menu and pick Capture Moment.</span>
+      </div>
+      <div id="momentMenu" class="popMenu hidden">
+        <button id="momentClear"><svg viewBox="0 0 24 24" class="line"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/></svg>Delete all moments</button>
+      </div>
     </section>
 
     <section id="tab-chat" class="tab hidden">
-      <div class="chatTop">
-        <div class="bigTitle">Chat</div>
-        <button class="icon" id="chatSearch"><svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 0 1 5.6 11.2l5 5-1.4 1.4-5-5A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg></button>
+      <div class="tabTop">
+        <button class="icon menuBtn"><svg viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg><i class="ping"></i></button>
+        <div class="tabTitle">Chat</div>
+        <button class="icon" id="chatNew"><svg viewBox="0 0 24 24" class="line"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></button>
       </div>
-      <button class="commRow" id="commBtn">
-        <span class="commIcon"><svg viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h10v2H4z"/></svg></span>
-        <div><b>Communities</b><span class="muted">Create and explore groups</span></div>
-        <svg class="chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7-1.4-1.4 5.6-5.6-5.6-5.6z"/></svg>
-      </button>
-      <div class="label padX">Chats</div>
+      <div class="chatSearch"><svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 0 1 5.6 11.2l5 5-1.4 1.4-5-5A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg><input id="chatFind" placeholder="Search chats" autocomplete="off"></div>
       <div id="chatList"></div>
-      <div class="empty small" id="chatEmpty">
-        <svg viewBox="0 0 24 24"><path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9l-5 4V5a1 1 0 0 1 1-1z"/></svg>
-        <div>No chats yet</div>
-        <span>Demo chats show on this tab. Real online chat comes later.</span>
-      </div>
     </section>
 
     <section id="tab-me" class="tab hidden">
       <div class="meStage" id="meStage">
         <img id="avImg" alt="">
-        <div class="spin">
-          <button id="rotL"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7 1.4-1.4L10.8 12l5.6-5.6z"/></svg></button>
-          <button id="rotR"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7-1.4-1.4 5.6-5.6-5.6-5.6z"/></svg></button>
+        <div class="meBar">
+          <button class="icon menuBtn"><svg viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg><i class="ping"></i></button>
+          <div class="modeSeg">
+            <button data-mode="market">Marketplace</button>
+            <button data-mode="custom" class="on">Customize</button>
+          </div>
+          <button class="icon" id="itemFind"><svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 0 1 5.6 11.2l5 5-1.4 1.4-5-5A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg></button>
+        </div>
+        <div class="meSide">
+          <button id="profileOpen"><img class="head myHead fill" alt=""></button>
+          <button id="avSet"><svg viewBox="0 0 24 24" class="line"><circle cx="9" cy="7" r="3.2"/><path d="M3.5 19c.4-3.6 2.6-5.6 5.5-5.6 1.4 0 2.6.4 3.5 1.2"/><circle cx="17.5" cy="16.5" r="2.2"/><path d="M17.5 12.5v1.8M17.5 18.7v1.8M21.5 16.5h-1.8M15.3 16.5h-1.8"/></svg></button>
+        </div>
+        <button class="coinPill coinBtn"><svg viewBox="0 0 24 24" class="line"><path d="M12 2.8 20 7.4v9.2L12 21.2 4 16.6V7.4z"/><circle cx="12" cy="12" r="3.4"/></svg><span class="coins">0</span></button>
+        <div class="undoBox">
+          <button id="undoBtn"><svg viewBox="0 0 24 24" class="line"><path d="M9 6 4 11l5 5"/><path d="M4 11h10a6 6 0 0 1 0 12h-2"/></svg></button>
+          <button id="redoBtn"><svg viewBox="0 0 24 24" class="line"><path d="m15 6 5 5-5 5"/><path d="M20 11H10a6 6 0 0 0 0 12h2"/></svg></button>
         </div>
       </div>
-      <div class="pad">
-        <div class="meName uname"></div>
-        <div class="muted">@<span class="handle"></span></div>
-        <div class="meStats">
-          <div><b id="statGames">0</b><span>Games Played</span></div>
-          <div><b id="statVisits">0</b><span>Visits</span></div>
-          <div><b id="statFavs">0</b><span>Favorites</span></div>
+      <div class="meSheet">
+        <div class="grab"></div>
+        <div id="customPane">
+          <div class="catTabs" id="catTabs"></div>
+          <div class="slotRow" id="slotRow"></div>
+          <div id="catBody"></div>
         </div>
-
-        <div class="meTabs">
-          <button class="on" data-me="avatar">Avatar</button>
-          <button data-me="bg">Backgrounds</button>
-          <button data-me="body">Body</button>
-          <button data-me="favs">Favorites</button>
-        </div>
-
-        <div id="me-avatar" class="mePanel">
-          <p class="muted">Spin your avatar above. Switch tabs to change colors and backgrounds.</p>
-        </div>
-
-        <div id="me-bg" class="mePanel hidden">
-          <div class="label">Background</div>
-          <div class="swatches" id="bgSwatches"></div>
-        </div>
-
-        <div id="me-body" class="mePanel hidden">
-          <div class="label">Body Colors</div>
-          <div class="chips" id="partBtns"></div>
-          <div class="swatches" id="swatches"></div>
-          <button id="avReset" class="ghost">Reset to default</button>
-        </div>
-
-        <div id="me-favs" class="mePanel hidden">
-          <div class="sortTitle">Favorites</div>
-          <div class="row" id="favList"></div>
-        </div>
+        <div id="marketPane" class="hidden"></div>
       </div>
     </section>
   </main>
@@ -204,64 +160,46 @@
     <button class="nav" data-tab="moments">
       <svg viewBox="0 0 24 24" class="line"><rect x="4.5" y="3.5" width="15" height="17" rx="2.5" transform="rotate(-8 12 12)"/><path d="m10.5 9.2 4.6 2.8-4.6 2.8z" class="fillIt"/></svg><span>Moments</span>
     </button>
-    <button class="nav" data-tab="build">
-      <svg viewBox="0 0 24 24" class="line"><path d="M5 5l14 14M19 5 5 19"/><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="16" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/></svg><span>Build</span>
-    </button>
     <button class="nav" data-tab="chat">
       <svg viewBox="0 0 24 24" class="line"><path d="M4 4.5h16v11H10l-4.5 4v-4H4z"/><path d="M8 8.5h8M8 11.5h5"/></svg><span>Chat</span>
     </button>
     <button class="nav" data-tab="me">
-      <img class="head navHead" alt=""><span>Me</span>
+      <img class="head myHead navHead" alt=""><span>Me</span>
     </button>
   </nav>
 </div>
 
-<div id="sheetDim" class="hidden"></div>
 <div id="sheet">
   <div class="sheetTop">
     <button class="icon" id="sheetClose"><svg viewBox="0 0 24 24"><path d="m6.4 5 5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button>
   </div>
   <div class="sheetBody" id="sheetBody">
+    <div class="carousel">
+      <div class="slides" id="slides"></div>
+      <div class="dots" id="dots"></div>
+    </div>
     <div class="grab"></div>
     <div class="gHead">
       <img id="gIcon" alt="">
       <div>
         <div id="gTitle"></div>
-        <div class="muted">Rotori Studios</div>
-        <div class="muted">Maturity: Minimal</div>
+        <div class="muted" id="gDev"></div>
       </div>
     </div>
 
-    <div class="carousel">
-      <div class="slides" id="slides"></div>
-      <div class="dots" id="dots"></div>
-    </div>
-
-    <div class="pills">
-      <div class="pill vote">
-        <button id="upBtn"><svg viewBox="0 0 24 24" class="line"><path d="M3 10.5h3.5V20H3zM8 20h8.8a2 2 0 0 0 2-1.6l1.2-6a2 2 0 0 0-2-2.4h-4.6l.8-3.6A1.6 1.6 0 0 0 11.6 4.5L8 10.5z"/></svg><span id="likePct"></span></button>
-        <i></i>
-        <button id="downBtn"><svg viewBox="0 0 24 24" class="line flip"><path d="M3 10.5h3.5V20H3zM8 20h8.8a2 2 0 0 0 2-1.6l1.2-6a2 2 0 0 0-2-2.4h-4.6l.8-3.6A1.6 1.6 0 0 0 11.6 4.5L8 10.5z"/></svg></button>
-      </div>
-      <div class="pill"><svg viewBox="0 0 24 24" class="line"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3.2-6 6.5-6s6 2 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.4c2 .8 3.2 2.6 3.5 5.6"/></svg><span>Solo</span></div>
-      <button class="pill" id="favBtn"><svg viewBox="0 0 24 24" class="line"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></svg><span>Favorite</span></button>
-      <button class="pill" id="shareBtn"><svg viewBox="0 0 24 24" class="line"><path d="M14 5v4C7 9 4 13 3.5 19c2-3 5-4.5 10.5-4.5V19l7-7z"/></svg><span>Share</span></button>
-    </div>
-
-    <div class="secTitle">Events</div>
-    <div class="event">
-      <div class="evImg"><img id="evImg" alt=""><span class="evDate" id="evDate"></span></div>
-      <div class="evText">
-        <b id="evTitle"></b>
-        <span id="evSub"></span>
-      </div>
-    </div>
+    <div class="gStats" id="gStats"></div>
 
     <div class="secTitle">Description</div>
     <p class="desc" id="gDesc"></p>
-    <button class="more" id="moreBtn">more</button>
+    <button class="more" id="moreBtn"><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7-1.4-1.4-5.6 5.6-5.6-5.6z"/></svg></button>
 
-    <div class="secTitle">Information</div>
+    <div class="voteCard">
+      <svg viewBox="0 0 24 24" class="bigUp"><path d="M2 10h4v11H2zm6 11h9.5a2 2 0 0 0 2-1.6l1.4-7A2 2 0 0 0 19 10h-5.5l.9-4.3A1.8 1.8 0 0 0 11.5 4L8 10z"/></svg>
+      <div class="voteNum"><b id="likePct"></b><span id="voteCount"></span></div>
+      <button id="downBtn"><svg viewBox="0 0 24 24" class="line flip"><path d="M3 10.5h3.5V20H3zM8 20h8.8a2 2 0 0 0 2-1.6l1.2-6a2 2 0 0 0-2-2.4h-4.6l.8-3.6A1.6 1.6 0 0 0 11.6 4.5L8 10.5z"/></svg></button>
+      <button id="upBtn"><svg viewBox="0 0 24 24" class="line"><path d="M3 10.5h3.5V20H3zM8 20h8.8a2 2 0 0 0 2-1.6l1.2-6a2 2 0 0 0-2-2.4h-4.6l.8-3.6A1.6 1.6 0 0 0 11.6 4.5L8 10.5z"/></svg></button>
+    </div>
+
     <div class="info" id="info"></div>
 
     <div class="secTitle">People Also Join</div>
@@ -269,13 +207,61 @@
   </div>
 
   <div class="sheetBar">
-    <button class="round" id="dotsBtn"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg></button>
+    <button class="round" id="dotsBtn"><svg viewBox="0 0 24 24"><circle cx="7" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="17" cy="12" r="1.5"/></svg></button>
+    <button class="plain" id="friendBtn"><svg viewBox="0 0 24 24" class="line"><circle cx="10" cy="7.5" r="3.5"/><path d="M3.5 20c.5-4 3.2-6 6.5-6 1.6 0 3 .4 4.1 1.3"/><path d="M18 14v6M15 17h6"/></svg></button>
     <button id="playBtn"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button>
   </div>
-  <div id="dotsMenu" class="hidden">
-    <button id="menuShare"><svg viewBox="0 0 24 24" class="line"><path d="M14 5v4C7 9 4 13 3.5 19c2-3 5-4.5 10.5-4.5V19l7-7z"/></svg>Share</button>
+  <div id="dotsMenu" class="popMenu hidden">
     <button id="menuFav"><svg viewBox="0 0 24 24" class="line"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></svg><span>Favorite</span></button>
+    <button id="menuFollow"><svg viewBox="0 0 24 24" class="line"><path d="M12 3.5a5.5 5.5 0 0 1 5.5 5.5v3.8l1.8 2.7v.8H4.7v-.8l1.8-2.7V9A5.5 5.5 0 0 1 12 3.5zM10 19h4a2 2 0 0 1-4 0z"/></svg><span>Follow</span></button>
+    <button id="menuInvite"><svg viewBox="0 0 24 24" class="line"><circle cx="10" cy="7.5" r="3.5"/><path d="M3.5 20c.5-4 3.2-6 6.5-6 1.6 0 3 .4 4.1 1.3"/><path d="M18 14v6M15 17h6"/></svg>Invite Friends</button>
+    <button id="menuShare"><svg viewBox="0 0 24 24" class="line"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M5 12v7.5h14V12"/></svg>Share</button>
+    <button id="menuReport"><svg viewBox="0 0 24 24" class="line"><rect x="3.5" y="4.5" width="17" height="13" rx="2"/><path d="M12 8v4.5M12 15h.01M8 17.5 7 21l4-3.5"/></svg>Report</button>
     <button id="menuDelete" class="hidden"><svg viewBox="0 0 24 24" class="line"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/></svg>Delete World</button>
+  </div>
+  <div id="friendMenu" class="popMenu right hidden">
+    <button id="fmInvite"><svg viewBox="0 0 24 24" class="line"><circle cx="10" cy="7.5" r="3.5"/><path d="M3.5 20c.5-4 3.2-6 6.5-6 1.6 0 3 .4 4.1 1.3"/><path d="M18 14v6M15 17h6"/></svg>Invite Friends</button>
+    <button id="fmJoin"><svg viewBox="0 0 24 24" class="line"><circle cx="10" cy="7.5" r="3.5"/><path d="M3.5 20c.5-4 3.2-6 6.5-6 1.6 0 3 .4 4.1 1.3"/><path d="m16 14 3 3-3 3M13 17h6"/></svg>Join Friends<img class="head mini" id="fmHead" alt=""></button>
+  </div>
+</div>
+
+<div id="servers" class="page hidden">
+  <div class="pageTop center">
+    <button class="icon" id="serversBack"><svg viewBox="0 0 24 24"><path d="m6.4 5 5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button>
+    <b>Servers</b>
+  </div>
+  <div class="spinner" id="serverSpin"><span></span></div>
+  <div id="serverBody" class="pad">
+    <button class="privRow" id="privBtn">
+      <b>Private servers</b>
+      <span>Play in your own space, solo or with people you invite</span>
+    </button>
+    <div id="friendServers">
+      <div class="srvHead"><b>Servers My Friends Are In</b><button class="refresh" data-refresh="1">Refresh <svg viewBox="0 0 24 24" class="line"><path d="M19 12a7 7 0 1 1-2.1-5"/><path d="M19 4v4h-4"/></svg></button></div>
+      <div class="srvGrid" id="friendSrvList"></div>
+    </div>
+    <div class="srvHead"><b>Other Servers</b><button class="refresh" data-refresh="1">Refresh <svg viewBox="0 0 24 24" class="line"><path d="M19 12a7 7 0 1 1-2.1-5"/><path d="M19 4v4h-4"/></svg></button></div>
+    <div class="sortLine">Sort By <button id="sortBtn"><span id="sortName"></span><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7-1.4-1.4-5.6 5.6-5.6-5.6z"/></svg></button></div>
+    <label class="check"><input type="checkbox" id="exFull"><i></i>Exclude Full Servers</label>
+    <div class="srvGrid" id="srvList"></div>
+  </div>
+</div>
+
+<div id="sortDim" class="dim hidden"></div>
+<div id="sortSheet" class="picker hidden"></div>
+
+<div id="listPage" class="page hidden">
+  <div class="pageTop">
+    <button class="icon" id="listBack"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7 1.4-1.4L10.8 12l5.6-5.6z"/></svg></button>
+    <b class="grow">Home</b>
+    <button class="icon searchBtn"><svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 0 1 5.6 11.2l5 5-1.4 1.4-5-5A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg></button>
+    <button class="icon coinBtn"><svg viewBox="0 0 24 24" class="line"><path d="M12 2.8 20 7.4v9.2L12 21.2 4 16.6V7.4z"/><circle cx="12" cy="12" r="3.4"/></svg></button>
+    <button class="icon bellBtn"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 1 6 6v4l2 3v1H4v-1l2-3V9a6 6 0 0 1 6-6zm-2 16h4a2 2 0 0 1-4 0z"/></svg><b class="badge hidden"></b></button>
+  </div>
+  <div class="pad">
+    <button class="dropBox" id="listDrop"><span id="listName"></span><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7-1.4-1.4-5.6 5.6-5.6-5.6z"/></svg></button>
+    <div class="bigTitle" id="listTitle"></div>
+    <div class="grid3" id="listGrid"></div>
   </div>
 </div>
 
@@ -292,15 +278,103 @@
     <button class="icon" id="bellBack"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7 1.4-1.4L10.8 12l5.6-5.6z"/></svg></button>
     <b>Notifications</b>
   </div>
-  <div class="empty">
-    <svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 1 6 6v4l2 3v1H4v-1l2-3V9a6 6 0 0 1 6-6zm-2 16h4a2 2 0 0 1-4 0z"/></svg>
-    <div>No notifications</div>
+  <div id="noteList"></div>
+</div>
+
+<div id="build" class="page hidden">
+  <div class="pageTop">
+    <button class="icon" id="buildBack"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7 1.4-1.4L10.8 12l5.6-5.6z"/></svg></button>
+    <b>Create</b>
+  </div>
+  <div class="pad">
+    <p class="muted">Pick a starting map, name your world and it shows up on your Home under Made By You.</p>
+    <div class="label">Start from</div>
+    <div class="templates" id="templates"></div>
+    <form id="createForm">
+      <input id="worldName" maxlength="28" placeholder="Name your world" autocomplete="off">
+      <button type="submit" class="blue">Create</button>
+    </form>
+    <div class="sortTitle">Your Worlds</div>
+    <div class="rank" id="myWorlds"></div>
   </div>
 </div>
 
-<div id="drawerDim" class="hidden"></div>
+<div id="profile" class="page hidden">
+  <div class="pageTop">
+    <button class="icon" id="profileBack"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7 1.4-1.4L10.8 12l5.6-5.6z"/></svg></button>
+    <b>Profile</b>
+  </div>
+  <div class="pad">
+    <div class="profHead">
+      <img class="head myHead big" alt="">
+      <div><div class="meName uname"></div><div class="muted">@<span class="handle"></span></div></div>
+    </div>
+    <div class="meStats">
+      <div><b id="statGames">0</b><span>Games Played</span></div>
+      <div><b id="statVisits">0</b><span>Visits</span></div>
+      <div><b id="statFavs">0</b><span>Favorites</span></div>
+    </div>
+    <div class="sortTitle">Favorites</div>
+    <div class="row" id="favList"></div>
+    <div class="sortTitle">Friends</div>
+    <div class="rank" id="profFriends"></div>
+  </div>
+</div>
+
+<div id="dm" class="page hidden">
+  <div class="pageTop">
+    <button class="icon" id="dmBack"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7 1.4-1.4L10.8 12l5.6-5.6z"/></svg></button>
+    <img class="head small" id="dmHead" alt="">
+    <div class="grow"><b id="dmName"></b><div class="muted small" id="dmHandle"></div></div>
+    <button class="startBtn" id="dmStart">Start</button>
+  </div>
+  <div id="dmLog"></div>
+  <form id="dmForm">
+    <button type="button" class="icon" id="dmPlus"><svg viewBox="0 0 24 24"><path d="M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z"/></svg></button>
+    <input id="dmInput" maxlength="200" placeholder="Say something" autocomplete="off">
+    <button type="submit" class="icon"><svg viewBox="0 0 24 24" class="line"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg></button>
+  </form>
+</div>
+
+<div id="momentView" class="page hidden">
+  <img id="mvImg" alt="">
+  <div class="mvTop">
+    <button class="icon" id="mvBack"><svg viewBox="0 0 24 24"><path d="m6.4 5 5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button>
+    <button class="icon" id="mvDelete"><svg viewBox="0 0 24 24" class="line"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/></svg></button>
+  </div>
+  <div class="mGame" id="mvGame">
+    <img id="mvIcon" alt="">
+    <div class="txt"><b id="mvName"></b><div class="meta" id="mvWhen"></div></div>
+    <button class="join" id="mvJoin">Join</button>
+  </div>
+</div>
+
+<div id="itemDim" class="dim hidden"></div>
+<div id="itemSheet" class="hidden">
+  <div class="grab"></div>
+  <div class="itemTop">
+    <img id="itImg" alt="">
+    <div>
+      <b id="itName"></b>
+      <div class="muted" id="itSlot"></div>
+      <div class="price" id="itPrice"></div>
+    </div>
+  </div>
+  <div class="itemBtns">
+    <button class="grey" id="itTry">Try On</button>
+    <button class="blue" id="itBuy">Buy</button>
+  </div>
+</div>
+
+<div id="drawerDim" class="dim hidden"></div>
 <div id="drawer">
-  <div class="drawerHead"><img class="head small" alt=""><div><b class="uname"></b><span class="muted">@<span class="handle"></span></span></div></div>
+  <div class="drawerHead"><img class="head myHead small" alt=""><div><b class="uname"></b><span class="muted">@<span class="handle"></span></span></div></div>
+  <div class="drawerLinks">
+    <button id="dProfile"><svg viewBox="0 0 24 24" class="line"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c.6-4.4 3.8-6.6 8-6.6s7.4 2.2 8 6.6"/></svg>Profile</button>
+    <button id="dCreate"><svg viewBox="0 0 24 24" class="line"><path d="M5 5l14 14M19 5 5 19"/><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="16" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/></svg>Create</button>
+    <button id="dFavs"><svg viewBox="0 0 24 24" class="line"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></svg>Favorites</button>
+    <button id="dMarket"><svg viewBox="0 0 24 24" class="line"><path d="M4 8h16l-1.5 12h-13z"/><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"/></svg>Marketplace</button>
+  </div>
   <div class="label">Settings</div>
   <div class="setting">
     <b>Display Name</b>
@@ -326,7 +400,7 @@
     </div>
   </div>
   <button class="grey wide" id="logOut">Log Out</button>
-  <div class="ver">Rotori 1.4</div>
+  <div class="ver">Rotori 1.5</div>
 </div>
 
 <div id="toast" class="hidden"></div>
@@ -359,9 +433,10 @@
   <div id="pause" class="hidden">
     <div class="panel">
       <div class="ptabs"><span class="on">People</span></div>
-      <div class="prow"><img class="head small" alt=""><span class="uname"></span></div>
+      <div class="prow"><img class="head myHead small" alt=""><span class="uname"></span></div>
       <div class="pbtns">
         <button id="resetBtn">Reset Character</button>
+        <button id="captureBtn">Capture Moment</button>
         <button id="leaveBtn">Leave</button>
         <button id="resumeBtn" class="main">Resume</button>
       </div>
@@ -370,6 +445,6 @@
 </div>
 
 <script src="game.js"></script>
-<script src="game-pack.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
